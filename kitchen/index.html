@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HealthOrigin Kitchen</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HO Kitchen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap">
+<style>
+/* Layout: phone-first kitchen app — sticky header with outlet + date, content, fixed bottom tab bar */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F1F1F1; --tile:#F7F7F7; --line:#EEEEEE; --edge:#DCDCDC;
+  --fg:#333333; --muted:#6B6B6B;
+  --accent:#1C5C38; --accent-fg:#FFFFFF; --accent-soft:#E9F5EE; --marker:#339966;
+  --ok:#1A7F37; --ok-soft:#E6F4EA; --warn:#8F5200; --warn-soft:#FFF3E0;
+  --bad:#C8102E; --bad-soft:#FDEEF0; --info:#2F5C9A; --info-soft:#E1EAF6;
+  --display:Poppins,system-ui,Roboto,sans-serif; --body:Poppins,system-ui,Roboto,sans-serif; --mono:Poppins,system-ui,Roboto,sans-serif;
+  --radius:6px; --nav-h:62px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+
+/* auth screens */
+.auth{min-height:100vh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.authbox{width:min(400px,100%);display:grid;gap:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:48px;height:48px;border-radius:12px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:24px}
+.logo h1{font-family:var(--display);font-weight:500;font-size:30px;margin:0;line-height:1}
+.logo p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px}
+.card h2{font-family:var(--display);font-weight:500;font-size:22px;margin:0}
+.link{background:none;border:0;color:var(--accent);font-weight:500;cursor:pointer;padding:4px 0;text-align:left}
+.msg{font-size:14px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+
+/* header */
+header.top{position:relative;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:grid;gap:8px;padding-block:10px}
+.toprow{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:16px;flex:none}
+.brand b{font-family:var(--display);font-weight:500;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrls select,.ctrls input{font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);min-width:0}
+.ctrls select{flex:1 1 150px;max-width:260px}
+.ctrls input[type=date]{font-family:var(--mono);font-size:13px}
+.range{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.outlet-tag{font-weight:500;font-size:14px;padding:6px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+
+main{padding-block:16px calc(var(--nav-h) + 30px + env(safe-area-inset-bottom,0px))}
+
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.bottom .in{max-width:700px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+nav.bottom button{background:none;border:0;padding:8px 2px 7px;display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;min-height:var(--nav-h)}
+nav.bottom button svg{width:22px;height:22px}
+nav.bottom button[aria-current="page"]{color:var(--accent)}
+nav.bottom button[aria-current="page"] svg{stroke-width:2.2}
+nav.bottom button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+/* generic */
+.banner{background:var(--warn-soft);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner.info{background:var(--info-soft)}
+h2.sec{font-family:var(--display);font-weight:500;font-size:22px;margin:0;text-wrap:balance}
+.sechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.sechead:first-child{margin-top:0}
+.sub{color:var(--muted);font-size:13px}
+.btn{font-weight:500;font-size:14px;line-height:1;padding:10px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:7px 10px;font-size:13px}
+.btn.block{width:100%;padding:13px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.icon:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.fchip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.icon{width:36px;height:36px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.kpi{background:var(--surface);padding:12px 14px;min-width:0}
+.kpi .lab{font-size:11px;color:var(--muted);font-weight:500}
+.kpi .val{font-family:var(--display);font-weight:500;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:17px}
+.kpi .note{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0}
+.panel h3{font-family:var(--display);font-weight:500;font-size:18px;margin:0 0 10px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(80px,120px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:12px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.li:first-child{border-top:0}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+.chip{display:inline-flex;align-items:center;font-weight:500;font-size:11px;line-height:1;padding:5px 7px;border-radius:3px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.chip.ok,.chip.veg{background:var(--ok-soft);color:var(--ok)}
+.chip.warn,.chip.egg{background:var(--warn-soft);color:var(--warn)}
+.chip.bad,.chip.nonveg{background:var(--bad-soft);color:var(--bad)}
+.chip.info{background:var(--info-soft);color:var(--info)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.filters{display:flex;gap:6px;margin-bottom:10px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filters.wrapf{flex-wrap:wrap;overflow:visible}
+.fchip{font-size:13px;font-weight:500;line-height:1;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);cursor:pointer;white-space:nowrap;flex:none}
+.fchip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.search{flex:1 1 180px;min-width:120px;font-size:14px;padding:9px 10px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:9px 16px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{font-weight:500;font-size:11px;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td.num,table.t th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* tickets */
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden}
+.ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--stripe,var(--line))}
+.ticket .th{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:11px 12px 8px 16px;border-bottom:1px dashed var(--line)}
+.ticket .code{font-family:var(--mono);font-weight:500;font-size:15px}
+.ticket .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.ticket .items{padding:9px 12px 9px 16px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;flex:1}
+.ticket .times{padding:0 12px 9px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.ticket .tf{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px 11px 16px;border-top:1px solid var(--line);align-items:center}
+.ticket .amt{font-family:var(--mono);font-variant-numeric:tabular-nums;margin-right:auto;font-size:14px}
+/* stock rows (cards on phone) */
+.stock{display:grid;gap:8px}
+.sgroup{font-family:var(--display);font-weight:500;font-size:15px;color:var(--muted);margin:10px 0 0}
+.srow{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.srow .nm{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.srow .mt{font-size:12.5px;color:var(--muted);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty .v{min-width:70px;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
+/* checklists */
+.sops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.sop{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
+.sop .sh{padding:12px 14px 8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.sop h4{font-family:var(--display);font-weight:500;font-size:20px;margin:4px 0 0;line-height:1.1}
+.sop .intro{padding:0 14px 8px;font-size:13px;color:var(--muted)}
+.sop .prog{height:4px;background:var(--surface-2)}
+.sop .prog span{display:block;height:100%;background:var(--ok)}
+.sop ol{list-style:none;margin:0;padding:4px 0 8px}
+.sop li.hd{padding:10px 14px 2px;font-weight:500;font-size:11px;color:var(--muted)}
+.sop label{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:8px 14px;cursor:pointer;font-size:14.5px}
+.sop label:active{background:var(--bg)}
+.sop input[type=checkbox]{margin:1px 0 0;width:20px;height:20px;accent-color:var(--ok)}
+.sop input:checked + .t{color:var(--muted);text-decoration:line-through}
+.sop .sf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.matrix td.cell{text-align:center;font-family:var(--mono);font-size:13px}
+/* guides */
+.guides{display:grid;gap:8px}
+details.guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+details.guide summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px 14px}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide .no{font-family:var(--display);font-weight:500;font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+details.guide .gt{font-family:var(--display);font-weight:500;font-size:19px;line-height:1.1}
+details.guide .gi{font-size:13px;color:var(--muted);margin-top:2px}
+details.guide .caret{color:var(--muted);font-size:18px;transition:transform .15s}
+details.guide[open] .caret{transform:rotate(90deg)}
+.gbody{padding:2px 16px 14px 64px;display:grid;gap:4px;font-size:14.5px;max-width:860px}
+.gbody h5{font-weight:500;font-size:11px;color:var(--muted);margin:12px 0 2px}
+.gbody h5:first-child{margin-top:4px}
+.gbody .ln{padding-left:14px;position:relative}
+.gbody .ln::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.gbody .ln.num{padding-left:0}.gbody .ln.num::before{display:none}
+.gbody .never{background:var(--bad-soft);border-left:3px solid var(--bad);padding:9px 12px;border-radius:0 var(--radius) var(--radius) 0;margin-top:8px}
+/* recipes */
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0;display:flex;flex-direction:column}
+.rcard .rh{padding:12px 14px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.rcard h4{font-family:var(--display);font-weight:500;font-size:21px;line-height:1.1;margin:6px 0 2px}
+.rcard .rm{font-size:12.5px;color:var(--muted)}
+.rcard .tot{text-align:right;flex:none}
+.rcard .tot b{display:block;font-family:var(--display);font-weight:500;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+.rcard .tot span{font-size:10.5px;color:var(--muted);font-weight:500}
+.rcard .rb{padding:10px 14px;display:grid;gap:10px}
+.rcard h6{font-weight:500;font-size:10.5px;color:var(--muted);margin:0 0 4px}
+.weigh{width:100%;border-collapse:collapse;font-size:14px}
+.weigh td{padding:4px 0;border-bottom:1px dotted var(--line)}
+.weigh td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+.weigh tr:last-child td{border-bottom:0}
+.rcard ol.st{margin:0;padding-left:20px;font-size:14px;display:grid;gap:3px}
+.rcard .dont{background:var(--bad-soft);border-left:3px solid var(--bad);padding:8px 10px;font-size:13.5px;border-radius:0 var(--radius) var(--radius) 0}
+.rcard .rnote{background:var(--info-soft);padding:8px 10px;font-size:13.5px;border-radius:var(--radius)}
+.rcard .rf{margin-top:auto;padding:9px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);min-height:44px}
+/* team */
+.person{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.person .pn{font-weight:500}
+.person .pm{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;grid-column:1/-1}
+.person .acts{display:flex;gap:6px;flex-wrap:wrap}
+.people{display:grid;gap:8px}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--surface);color:var(--fg);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgba(10,15,12,.5)}
+dialog form{display:grid;gap:12px;padding:18px}
+dialog h3{font-family:var(--display);font-weight:500;font-size:22px;margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field>span{font-size:12px;font-weight:500;color:var(--muted)}
+.field input,.field select,.field textarea{font-size:16px;padding:10px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg);width:100%}
+.field textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.dact .left{margin-right:auto}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:var(--radius);font-size:14px;z-index:20;max-width:calc(100vw - 32px)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:700px){.kpis{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.kpis .kpi:last-child:nth-child(odd){grid-column:auto}}
+@media (min-width:900px){
+  #app:has(nav.bottom){display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+  #app header.top{grid-column:2;grid-row:1}
+  #app main{grid-column:2;grid-row:2;width:100%;padding-bottom:40px}
+  nav.bottom{grid-column:1;grid-row:1/3;position:sticky;top:0;right:auto;bottom:auto;height:100vh;align-self:start;border-top:0;border-right:1px solid var(--line);padding:14px 10px}
+  nav.bottom .in{grid-auto-flow:row;gap:4px;margin:0}
+  nav.bottom button{display:flex;align-items:center;gap:11px;min-height:46px;padding:8px 12px;font-size:15px;border-radius:8px;text-align:left}
+  nav.bottom button[aria-current="page"]{background:var(--accent-soft)}
+  nav.bottom button:hover{color:var(--fg)}
+}
+@media (max-width:520px){
+  .row3{grid-template-columns:1fr 1fr}
+  .kpi .val{font-size:30px}
+  .gbody{padding-left:16px}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}details.guide .caret{transition:none}}
+/* ---- HealthOrigin design guide: light, flat, Poppins 400/500, one brand colour ---- */
+html{font-synthesis:none}body{font-size:14px;line-height:1.5}
+.auth{background:var(--surface-2)}.logo img{height:44px}
+.card,.panel,.ticket,.srow,.sop,.rcard,.person,details.guide{border:0;box-shadow:0 1px 8px rgba(0,0,0,.13)}
+.card{border-radius:6px}.card h2{font-size:20px}
+header.top{border-bottom:1px solid var(--line)}
+.brand img{height:32px}.brand b{font-size:15px}
+.ctrls select,.ctrls input,.btn,.icon,.fchip,.search,.seg button,.link{min-height:44px}
+.ctrls select,.ctrls input,.search{font-size:16px;background:#fff;border-color:var(--edge)}
+.btn,.icon{border-radius:4px;border-color:var(--edge)}.icon{width:44px;height:44px}.btn.small{padding:0 12px}
+.outlet-tag{border-radius:4px}
+.fchip{border-radius:4px;border-color:var(--edge);padding:0 12px}
+.fchip[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+h2.sec{font-size:16px}.panel h3{font-size:15px}
+.kpis{gap:10px;background:none;border:0;overflow:visible}.kpi{background:var(--tile);border-radius:4px}
+.kpi .lab{font-size:13px}.kpi .val{font-size:24px!important;line-height:1.3}.kpi .val small{font-size:14px}
+.chip{font-size:12px;padding:5px 8px;border-radius:4px}
+.ticket::before{display:none}.ticket .th{padding:12px 14px 8px;border-bottom:1px solid var(--line)}.ticket .items,.ticket .times,.ticket .tf{padding-left:14px;padding-right:14px}
+.ticket .code{font-size:16px}.ticket .items{font-size:15px}.ticket .times{font-size:12px}.tickets{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.ticket .tf .primary{flex:1 0 100%}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px 10px;padding:8px 12px;border-radius:4px;background:var(--tile)}
+.timer b{font-size:16px;font-variant-numeric:tabular-nums}.timer .late{color:var(--bad)}.ticket.is-late{box-shadow:0 0 0 2px var(--bad)}.ticket.is-late .timer{background:var(--bad-soft)}
+.fchip .ct{color:var(--muted);margin-left:4px}.fchip[aria-pressed=true] .ct{color:inherit}
+table.t th{font-size:13px;background:#f1f1f1}
+.sop h4,.rcard h4{font-size:15px;line-height:1.35}details.guide .gt{font-size:15px;line-height:1.35}details.guide .no{font-size:18px}
+.rcard .tot b{font-size:20px}.rcard .tot span,.rcard h6,.gbody h5,.sop li.hd{font-size:12px}
+.sop label{min-height:44px;align-items:center}
+.sgroup{font-size:15px;color:var(--fg)}
+dialog{border:0;border-radius:6px}dialog h3{font-size:16px}.field>span{font-size:13px;font-weight:400}.field input,.field select,.field textarea{background:#fff;border-color:var(--edge);border-radius:4px;min-height:44px}
+nav.bottom button{border-top:2px solid transparent;font-weight:400;letter-spacing:0;position:relative}
+nav.bottom button[aria-current="page"]{border-top-color:var(--marker)}nav.bottom button[aria-current="page"] svg{stroke-width:1.8;color:var(--fg)}
+.nb{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:500 11px/18px var(--body);text-align:center}
+@media (min-width:900px){#app:has(nav.bottom){grid-template-columns:236px minmax(0,1fr)}nav.bottom button{font-size:14px;border-top:0;border-radius:4px;min-height:44px}nav.bottom button[aria-current="page"] svg{color:inherit}.nb{position:static;margin-left:auto}}
+#alertBar+.sechead,#alertBar+*{margin-top:0}
+/* new-order alert */
+#alertBar{display:grid;gap:8px}#alertBar:not(:empty){margin-bottom:14px}
+.abar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:6px;background:var(--bad-soft)}.abar.warn{background:var(--warn-soft)}.abar b{color:var(--fg)}
+#alertDlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#alertDlg::backdrop{background:rgba(0,0,0,.6)}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--accent);color:#fff}.ahead b{display:block;font-size:20px}.ahead span{font-size:14px}.await{font-variant-numeric:tabular-nums;white-space:nowrap}
+.abody{display:grid;gap:12px;padding:16px}.arow{display:flex;align-items:center;gap:10px}.arow .code{font-size:20px;font-weight:500}.arow .amt{margin-left:auto;font-size:16px}
+.aitems{display:grid;gap:8px;padding:12px;background:var(--tile);border-radius:4px;font-size:18px;line-height:1.4;overflow-wrap:anywhere}.anote{padding:10px 12px;border-radius:4px;background:var(--warn-soft);font-size:15px}
+.aprep{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.aprep div{display:flex;align-items:center;gap:8px}.aprep b{min-width:72px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.icon:disabled{opacity:.45}
+.abody .btn.block{min-height:52px;font-size:16px}.reject{color:var(--bad)}.abody .q{margin:0;font-size:15px}.areasons{display:grid;gap:8px}.areasons .btn{min-height:52px;justify-content:flex-start;font-size:15px}.abody .link{text-align:center}.abody .err:empty{display:none}
+#kot{display:none}@media print{body>*:not(#kot){display:none!important}#kot{display:block;font:14px/1.4 var(--body);width:72mm}#kot h2{font-size:18px;margin:0}#kot pre{font:500 17px/1.5 var(--body);white-space:pre-wrap;border-block:1px dashed #000;padding:8px 0}}
+</style>
+</head>
+<body>
+<div id="app"><div class="auth"><span class="spin" aria-label="Loading"></span></div></div>
+<dialog id="dlg"><form id="dlgForm"></form></dialog>
+<dialog id="alertDlg" aria-label="New order"></dialog>
+<div class="toast" id="toast" hidden></div>
+<div id="kot"></div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+(function(){
+"use strict";
+/* ================= constants ================= */
+const CFG = window.APP_CONFIG || {};
+const APP_NAME = CFG.APP_NAME || "HealthOrigin Kitchen";
+const EMAIL_DOMAIN = "staff.healthorigin.app";
+const STATUSES = ["Received","Preparing","Ready","Dispatched","Delivered"];
+const STATUS_CHIP = {Received:"info",Preparing:"warn",Ready:"acc",Dispatched:"acc",Delivered:"ok",Cancelled:"bad"};
+const STATUS_COLOR = {Received:"var(--info)",Preparing:"var(--warn)",Ready:"var(--accent)",Dispatched:"var(--accent)",Delivered:"var(--ok)",Cancelled:"var(--bad)"};
+const CHANNELS = ["HO app","Swiggy","Zomato","Direct / WhatsApp","Dine-in / Takeaway"];
+const INV_CATS = ["Chicken & Eggs","Paneer, Tofu & Soya","Vegetables & Greens","Fruits","Dairy","Dry Store & Grains","Sauces & Spices","Packaging","Other"];
+const LOCATIONS = ["Fridge","Freezer","Dry store","Counter"];
+const UNITS = ["kg","g","L","ml","pcs","packs","boxes","trays"];
+const SOP_CATS = ["Opening","Pre-service","Packing & dispatch","Closing","Cleaning","Kitchen SOP"];
+const REC_GROUPS = ["Base prep","Sauces & dressings","Power Bowl","Balanced Meal","Protein Salad","Smoothie","Add-on"];
+const REC_TYPES = ["VEG","NON-VEG","EGG","VEG / NON-VEG"];
+const DISH_CHECK = "Weight within ±10 g of total · Looks like the photo · clean rim · Sauce cup closed · label + seal on";
+const ICONS = {
+  dash:'<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>',
+  orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+  stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+  checks:'<path d="M4 4h16v16H4zM8 12l3 3 5-6"/>',
+  guide:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6"/>',
+  subs:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/>',
+  more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  team:'<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>'
+};
+
+const KINDS=["Meal","Salad","Smoothie"], DIETS=["VEG","MIX","NON-VEG"], SLOTS=["Lunch","Dinner"];
+const WASTE_REASONS=["Expired","Overcooked / burnt","Prep excess","Dropped / spilled","Customer return","Not labelled","Other"];
+const TEMP_PLACES={"Fridge":{min:1,max:4,t:"1 to 4 °C"},"Freezer":{max:-18,t:"-18 °C or colder"},"Hot holding":{min:63,t:"63 °C or more"},"Cooked chicken (inside)":{min:75,t:"75 °C or more"}};
+const tempOk=(p,v)=>{const r=TEMP_PLACES[p]||{};return !(r.min!==undefined&&v<r.min)&&!(r.max!==undefined&&v>r.max);};
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => new Date().toLocaleDateString("en-CA");
+const addDays = (d,n) => { const x=new Date(d+"T00:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("en-CA"); };
+const fmtDate = d => d ? new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}) : "";
+const fmtTime = ms => ms ? new Date(+ms).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) : "";
+const rupees = n => "₹" + Math.round(+n||0).toLocaleString("en-IN");
+const daysUntil = d => { if(!d) return null; return Math.round((new Date(d+"T00:00:00") - new Date(todayStr()+"T00:00:00"))/86400000); };
+const isHead = s => /^##\s/.test(s||""); const isNever = s => /^!\s/.test(s||"");
+const cleanPhone = p => String(p||"").replace(/\D/g,"").slice(-10);
+const phoneEmail = p => cleanPhone(p) + "@" + EMAIL_DOMAIN;
+function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2600); }
+function friendly(e){
+  const m = (e && (e.message||e.error_description||e)) + "";
+  if(/veg-only kitchen/i.test(m)) return m;
+  if(/row-level security|permission denied/i.test(m)) return "You don't have access to do this.";
+  if(/Invalid login credentials/i.test(m)) return "Wrong phone number or PIN.";
+  if(/already registered|already been registered/i.test(m)) return "This phone number is already registered. Log in instead, or ask the admin to reset your PIN.";
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return "No internet connection. Try again.";
+  if(/Email not confirmed/i.test(m)) return "Account not activated yet. Admin: turn off 'Confirm email' in Supabase (see setup guide).";
+  return m.length>160 ? "Something went wrong. Try again." : m;
+}
+
+/* ================= state ================= */
+const S = { session:null, profile:null, isAdmin:false, outlets:[], outlet:"all",
+  from:todayStr(), to:todayStr(), tab:null,
+  orders:[], incoming:[], inventory:[], checks:[], sops:[], recipes:[], people:[], plans:[], subs:[], dels:[], usage:{}, waste:[], temps:[], subView:"day", checkView:"lists",
+  ordStatus:"", invCat:"All", invQ:"", guide:"sop", recGroup:"All", recType:"All", recQ:"",
+  pending:{}, openGuides:new Set(), loaded:false, offline:!navigator.onLine };
+let sb = null, rt = null, reloadTimer = null, installEvt = null;
+
+const SB_KEY = CFG.SUPABASE_KEY || CFG.SUPABASE_ANON_KEY || "";
+const configured = CFG.SUPABASE_URL && SB_KEY && !/PASTE/i.test(CFG.SUPABASE_URL + SB_KEY);
+if(configured && window.supabase) sb = window.supabase.createClient(CFG.SUPABASE_URL, SB_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+
+const outletName = id => (S.outlets.find(o=>o.id===id)||{}).name || "—";
+const vegOnly = id => !!(S.outlets.find(o=>o.id===id)||{}).veg_only;
+const activeOutlets = () => S.outlets.filter(o=>o.active);
+const multi = () => S.isAdmin && S.outlet==="all";
+const singleDay = () => S.from===S.to;
+
+/* ================= auth screens ================= */
+function logoHtml(){ return `<div class="logo"><img src="logo.png" alt="HealthOrigin"><p>Kitchen app</p></div>`; }
+function screen(html){ $("#app").innerHTML = `<div class="auth"><div class="authbox">${logoHtml()}${html}</div></div>`; }
+
+function showSetupNeeded(){
+  screen(`<div class="card"><h2>Setup needed</h2><p class="msg">This app is not connected to its database yet. Open <b>config.js</b> and paste your Supabase Project URL and publishable key, then upload the app again. The setup guide explains each step.</p></div>`);
+}
+function showLogin(msg){
+  screen(`<form class="card" id="loginForm" novalidate>
+    <h2>Log in</h2>
+    <label class="field"><span>Phone number</span><input id="lPhone" name="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="10-digit mobile number" required></label>
+    <label class="field"><span>6-digit PIN</span><input id="lPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}" required></label>
+    <div class="msg err" id="lErr">${esc(msg||"")}</div>
+    <button class="btn primary block" id="lBtn" type="submit">Log in</button>
+    <button class="link" type="button" id="toReg">New staff? Register here</button>
+  </form>${installHint()}`);
+  $("#toReg").onclick = () => showRegister();
+  $("#loginForm").onsubmit = async e => {
+    e.preventDefault();
+    const phone=cleanPhone($("#lPhone").value), pin=$("#lPin").value.trim();
+    if(phone.length!==10) return $("#lErr").textContent="Enter your 10-digit phone number.";
+    if(!/^\d{6}$/.test(pin)) return $("#lErr").textContent="PIN must be 6 digits.";
+    $("#lBtn").disabled=true; $("#lErr").textContent="";
+    const { error } = await sb.auth.signInWithPassword({ email: phoneEmail(phone), password: pin });
+    $("#lBtn").disabled=false;
+    if(error) $("#lErr").textContent = friendly(error);
+  };
+}
+function showRegister(){
+  screen(`<form class="card" id="regForm" novalidate>
+    <h2>Register</h2>
+    <p class="msg">After you register, the admin approves you and sets your outlet. The first person to register becomes the admin.</p>
+    <label class="field"><span>Your name</span><input id="rName" name="name" autocomplete="name" required></label>
+    <label class="field"><span>Phone number</span><input id="rPhone" name="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="10-digit mobile number" required></label>
+    <div class="row2"><label class="field"><span>Choose 6-digit PIN</span><input id="rPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></label>
+    <label class="field"><span>Repeat PIN</span><input id="rPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></label></div>
+    <div class="msg err" id="rErr"></div>
+    <button class="btn primary block" id="rBtn" type="submit">Register</button>
+    <button class="link" type="button" id="toLogin">Already registered? Log in</button>
+  </form>`);
+  $("#toLogin").onclick = () => showLogin();
+  $("#regForm").onsubmit = async e => {
+    e.preventDefault();
+    const name=$("#rName").value.trim(), phone=cleanPhone($("#rPhone").value), pin=$("#rPin").value.trim(), pin2=$("#rPin2").value.trim();
+    const err = !name ? "Enter your name." : phone.length!==10 ? "Enter your 10-digit phone number." : !/^\d{6}$/.test(pin) ? "PIN must be 6 digits." : pin!==pin2 ? "The two PINs don't match." : "";
+    if(err) return $("#rErr").textContent = err;
+    $("#rBtn").disabled=true; $("#rErr").textContent="";
+    const { data, error } = await sb.auth.signUp({ email: phoneEmail(phone), password: pin, options:{ data:{ name, phone } } });
+    $("#rBtn").disabled=false;
+    if(error) return $("#rErr").textContent = friendly(error);
+    if(!data.session) return showLogin("Registered. If you can't log in, the admin must turn off 'Confirm email' in Supabase.");
+  };
+}
+function showStatus(title, text){
+  screen(`<div class="card"><h2>${esc(title)}</h2><p class="msg">${text}</p>
+    <div class="dact" style="justify-content:flex-start"><button class="btn primary" id="sRefresh" type="button">Check again</button><button class="btn" id="sOut" type="button">Log out</button></div></div>`);
+  $("#sRefresh").onclick = () => boot();
+  $("#sOut").onclick = () => sb.auth.signOut();
+}
+function installHint(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if(standalone) return "";
+  if(installEvt) return `<button class="btn block" type="button" id="installBtn" onclick="window.__install()">Install app on this phone</button>`;
+  return `<p class="msg" style="text-align:center">${ios ? "To install: tap Share, then “Add to Home Screen”." : "To install: open the browser menu (⋮), then “Install app” or “Add to Home screen”."}</p>`;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; const b=$("#installArea"); if(b) b.innerHTML = installHint(); });
+window.__install = async () => { if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; };
+
+/* ================= boot ================= */
+async function boot(){
+  if(!configured){ showSetupNeeded(); return; }
+  if(!sb){ screen(`<div class="card"><h2>Can't load</h2><p class="msg">Check your internet connection and reopen the app.</p></div>`); return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  S.session = session;
+  if(!session){ stopRealtime(); showLogin(); return; }
+  const { data:prof, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if(error){ screen(`<div class="card"><h2>Can't load</h2><p class="msg">${esc(friendly(error))}</p><button class="btn primary" onclick="location.reload()">Try again</button></div>`); return; }
+  if(!prof){ showStatus("Almost there", "Your account is being created. Tap “Check again” in a moment."); return; }
+  S.profile = prof; S.isAdmin = prof.role==="admin";
+  if(prof.status==="pending"){ showStatus("Waiting for approval", `Hi ${esc(prof.name||"")}, your account is registered. Ask the admin to approve you and choose your outlet.`); return; }
+  if(prof.status==="blocked"){ showStatus("Account blocked", "Your account is switched off. Talk to the admin."); return; }
+  if(!S.isAdmin && !prof.outlet_id){ showStatus("No outlet yet", "The admin hasn't assigned your outlet yet. Ask them to set it in Team."); return; }
+  S.outlet = S.isAdmin ? (S.outlet && S.outlet!=="" ? S.outlet : "all") : prof.outlet_id;
+  if(!S.tab) S.tab = S.isAdmin ? "dash" : "today";
+  renderShell();
+  await loadStatic();
+  await loadLive();
+  S.loaded = true;
+  renderView();
+  startRealtime();
+}
+
+/* ================= data ================= */
+async function fetchAll(build){
+  let out=[], from=0; const size=1000;
+  for(;;){ const { data, error } = await build().range(from, from+size-1); if(error) throw error; out=out.concat(data||[]); if(!data || data.length<size) break; from+=size; }
+  return out;
+}
+async function loadStatic(){
+  try{
+    const [o,s,r] = await Promise.all([
+      fetchAll(()=>sb.from("outlets").select("*").order("name")),
+      fetchAll(()=>sb.from("sops").select("*").order("sort")),
+      fetchAll(()=>sb.from("recipes").select("*").order("sort"))]);
+    S.outlets=o; S.sops=s; S.recipes=r;
+    S.plans = await fetchAll(()=>sb.from("plans").select("*").order("sort"));
+    if(S.isAdmin) S.people = await fetchAll(()=>sb.from("profiles").select("*").order("created_at"));
+    renderHeader();
+  }catch(e){ toast(friendly(e)); }
+}
+async function loadLive(){
+  const scope = q => S.outlet==="all" ? q : q.eq("outlet_id", S.outlet);
+  try{
+    const back=addDays(S.to,-6), dFrom=S.from<back?S.from:back;
+    const [o,i,c,sb1,dl,us,wa,te] = await Promise.all([
+      fetchAll(()=>scope(sb.from("orders").select("*").gte("order_date",S.from).lte("order_date",S.to)).order("created_at",{ascending:false})),
+      fetchAll(()=>scope(sb.from("inventory").select("*")).order("name")),
+      fetchAll(()=>scope(sb.from("sop_checks").select("*").eq("check_date",S.to)).order("sop_id")),
+      fetchAll(()=>scope(sb.from("subscribers").select("*")).order("name").order("id")),
+      fetchAll(()=>scope(sb.from("sub_deliveries").select("*").gte("ddate",dFrom).lte("ddate",S.to)).order("ddate").order("subscriber_id").order("slot")),
+      fetchAll(()=>sb.from("sub_usage").select("*").order("subscriber_id")),
+      fetchAll(()=>scope(sb.from("wastage").select("*").gte("wdate",S.from).lte("wdate",S.to)).order("created_at",{ascending:false})),
+      fetchAll(()=>scope(sb.from("temp_logs").select("*").gte("tdate",S.from).lte("tdate",S.to)).order("created_at",{ascending:false}))]);
+    S.subs=sb1; S.dels=dl; S.usage=Object.fromEntries(us.map(u=>[u.subscriber_id,u.used])); S.waste=wa; S.temps=te;
+    (await loadIncoming()).forEach(notifyHidden);
+    S.orders=o; S.inventory=i; S.checks=c; S.offline=false;
+  }catch(e){ S.offline = !navigator.onLine; toast(friendly(e)); }
+}
+function scheduleReload(ms){ clearTimeout(reloadTimer); reloadTimer=setTimeout(async()=>{ await loadLive(); renderView(); }, ms||700); }
+function startRealtime(){
+  if(rt || !sb) return;
+  rt = sb.channel("kitchen-live");
+  ["orders","inventory","sop_checks","subscribers","sub_deliveries","wastage","temp_logs"].forEach(t => rt.on("postgres_changes", { event:"*", schema:"public", table:t }, () => scheduleReload()));
+  rt.subscribe();
+}
+function stopRealtime(){ if(rt){ try{ sb.removeChannel(rt); }catch(e){} rt=null; } }
+setInterval(()=>{ if(S.loaded && document.visibilityState==="visible") scheduleReload(10); }, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(S.loaded && document.visibilityState==="visible"){ maybeRollDay(); scheduleReload(10); } });
+window.addEventListener("online", ()=>{ S.offline=false; if(S.loaded) scheduleReload(10); });
+window.addEventListener("offline", ()=>{ S.offline=true; if(S.loaded) renderView(); });
+let lastToday = todayStr();
+function maybeRollDay(){ const t=todayStr(); if(t!==lastToday){ if(S.from===lastToday && S.to===lastToday){ S.from=S.to=t; renderHeader(); } lastToday=t; } }
+
+async function run(promise, okMsg){
+  const { data, error } = await promise;
+  if(error){ toast(friendly(error)); throw error; }
+  if(okMsg) toast(okMsg);
+  return data;
+}
+
+/* ================= shell ================= */
+function tabsFor(){ return S.isAdmin
+  ? [["dash","Dashboard"],["subs","Plans"],["orders","Orders"],["stock","Stock"],["checks","Checks"],["more","More"]]
+  : [["today","Today"],["subs","Plans"],["orders","Orders"],["stock","Stock"],["checks","Checks"],["guide","SOP"]]; }
+function iconFor(t){ return ICONS[t==="today"?"dash":t]; }
+function renderShell(){
+  $("#app").innerHTML = `<header class="top"><div class="wrap" id="hdr"></div></header>
+  <main class="wrap" id="view"><span class="spin" aria-label="Loading"></span></main>
+  <nav class="bottom" aria-label="Sections"><div class="in">${tabsFor().map(([k,l])=>`<button type="button" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconFor(k)}</svg>${l}</button>`).join("")}</div></nav>`;
+  document.querySelectorAll("nav.bottom button").forEach(b => b.onclick = () => { S.tab=b.dataset.tab; markTab(); renderView(); window.scrollTo(0,0); });
+  markTab(); renderHeader();
+}
+function markTab(){ document.querySelectorAll("nav.bottom button").forEach(b => { if(b.dataset.tab===S.tab || (b.dataset.tab==="more" && S.isAdmin && ["guide","team"].includes(S.tab))) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
+function renderHeader(){
+  const h=$("#hdr"); if(!h) return;
+  const p=S.profile||{};
+  const outletCtl = S.isAdmin
+    ? `<select id="outletSel" aria-label="Outlet"><option value="all">All outlets</option>${S.outlets.map(o=>`<option value="${esc(o.id)}" ${S.outlet===o.id?"selected":""}>${esc(o.name)}${o.active?"":" (closed)"}</option>`).join("")}</select>`
+    : `<span class="outlet-tag">${esc(outletName(S.outlet))}${vegOnly(S.outlet)?" · Veg only":""}</span>`;
+  const dateCtl = S.isAdmin
+    ? `<div class="range"><input type="date" id="fromSel" value="${esc(S.from)}" aria-label="From date"><span class="sub">to</span><input type="date" id="toSel" value="${esc(S.to)}" aria-label="To date"></div>`
+    : `<input type="date" id="daySel" value="${esc(S.to)}" aria-label="Day">`;
+  h.innerHTML = `<div class="toprow"><div class="brand"><img src="logo.png" alt="HealthOrigin"><b>Kitchen</b></div>
+      <span class="who">${esc(p.name||"")}${S.isAdmin?" · Admin":""}</span>
+      <button class="icon" id="menuBtn" type="button" aria-label="Account">⋯</button></div>
+    <div class="ctrls">${outletCtl}${dateCtl}</div>
+    ${S.isAdmin?`<div class="filters" style="margin:0">${[["Today",0,0],["Yesterday",-1,-1],["7 days",-6,0],["30 days",-29,0]].map(([l,a,b])=>{const f=addDays(todayStr(),a),t=addDays(todayStr(),b);return `<button class="fchip" type="button" data-range="${a},${b}" aria-pressed="${S.from===f&&S.to===t}">${l}</button>`;}).join("")}</div>`:""}`;
+  const os=$("#outletSel"); if(os) os.value=S.outlet, os.onchange=async()=>{ S.outlet=os.value; await loadLive(); renderView(); };
+  const fs=$("#fromSel"), ts=$("#toSel"), ds=$("#daySel");
+  if(fs) fs.onchange=async()=>{ if(!fs.value) return; S.from=fs.value; if(S.to<S.from) S.to=S.from; renderHeader(); await loadLive(); renderView(); };
+  if(ts) ts.onchange=async()=>{ if(!ts.value) return; S.to=ts.value; if(S.from>S.to) S.from=S.to; renderHeader(); await loadLive(); renderView(); };
+  if(ds) ds.onchange=async()=>{ if(!ds.value) return; S.from=S.to=ds.value; await loadLive(); renderView(); };
+  h.querySelectorAll("[data-range]").forEach(b=>b.onclick=async()=>{ const [a,c]=b.dataset.range.split(",").map(Number); S.from=addDays(todayStr(),a); S.to=addDays(todayStr(),c); renderHeader(); await loadLive(); renderView(); });
+  $("#menuBtn").onclick = accountDialog;
+}
+function rangeLabel(){ if(singleDay()) return S.to===todayStr()?"Today":fmtDate(S.to); return `${fmtDate(S.from)} – ${fmtDate(S.to)}`; }
+
+function renderView(){
+  const v=$("#view"); if(!v || !S.profile) return;
+  const banner = S.offline ? `<div class="banner">You're offline. Changes won't save until the internet is back.</div>` : "";
+  const f = {dash:viewDash,today:viewDash,orders:viewOrders,stock:viewStock,checks:viewChecks,guide:viewGuide,team:viewTeam,subs:viewSubs,more:viewMore}[S.tab] || viewDash;
+  const keep = document.activeElement && document.activeElement.id && /Search$/.test(document.activeElement.id) ? [document.activeElement.id, document.activeElement.selectionStart] : null;
+  v.innerHTML = banner + `<div id="alertBar"></div>` + f(); paintAlerts();
+  if(keep){ const el=document.getElementById(keep[0]); if(el){ el.focus(); try{el.setSelectionRange(keep[1],keep[1]);}catch(e){} } }
+}
+
+/* ================= calculations ================= */
+function stats(os){
+  const live=os.filter(o=>o.status!=="Cancelled");
+  const mins=(o,a,b)=>{const t=o.times||{}; return t[a]&&t[b]?(t[b]-t[a])/60000:null;};
+  const avg=a=>{a=a.filter(x=>x!==null&&x>=0); return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;};
+  return { total:os.length, cancelled:os.length-live.length,
+    delivered:os.filter(o=>o.status==="Delivered").length,
+    inKitchen:os.filter(o=>["Received","Preparing","Ready"].includes(o.status)).length,
+    sales:live.reduce((s,o)=>s+(+o.amount||0),0),
+    prep:avg(live.map(o=>mins(o,"Received","Ready"))), disp:avg(live.map(o=>mins(o,"Received","Dispatched"))) };
+}
+function invQty(it){ return Math.max(0, (+it.qty||0) + (S.pending[it.id]||0)); }
+function invStatus(it){
+  const q=invQty(it), dd=daysUntil(it.expiry);
+  if(dd!==null && dd<0) return {k:"bad",t:"Expired"};
+  if(q<=0) return {k:"bad",t:"Out"};
+  if(dd!==null && dd<=1) return {k:"warn",t:dd===0?"Use today":"Use by tomorrow"};
+  if(+it.min_qty && q<+it.min_qty) return {k:"warn",t:"Low"};
+  return {k:"ok",t:"OK"};
+}
+const checklists = () => S.sops.filter(s=>s.kind!=="guide").sort((a,b)=>a.sort-b.sort);
+const tickIdx = s => (s.steps||[]).map((t,i)=>isHead(t)?-1:i).filter(i=>i>=0);
+const doneFor = (outlet,sopId) => (S.checks.find(c=>c.outlet_id===outlet && c.sop_id===sopId)||{}).done || {};
+const countDone = (outlet,s) => { const d=doneFor(outlet,s.id); return tickIdx(s).filter(i=>d[i]).length; };
+function checkTotals(outlet){ let d=0,n=0; checklists().forEach(s=>{ n+=tickIdx(s).length; d+=countDone(outlet,s); }); return {d,n}; }
+const fmtQty = it => `${+(+invQty(it)).toFixed(2)} ${it.unit||""}`;
+const pct = (d,n) => n ? Math.round(d/n*100) : 0;
+
+/* ================= dashboard ================= */
+function bars(rows, color){ const mx=Math.max(1,...rows.map(r=>r[1])); return `<div class="bars">${rows.map(([l,n,lab,c])=>`<div class="bar"><span title="${esc(l)}">${esc(l)}</span><div class="track"><div class="fill" style="width:${n/mx*100}%;${(c||color)?`background:${c||color}`:""}"></div></div><span class="n">${esc(lab??n)}</span></div>`).join("")}</div>`; }
+function viewDash(){
+  const st=stats(S.orders);
+  const title = (S.isAdmin ? (S.outlet==="all"?"All outlets":outletName(S.outlet)) : outletName(S.outlet)) + " · " + rangeLabel();
+  let html = `<div class="sechead"><div><h2 class="sec">${esc(title)}</h2><div class="sub">${S.loaded?"Updates live as staff work":"Loading…"}</div></div>
+    ${S.isAdmin && S.outlet==="all" ? "" : `<button class="btn" type="button" data-act="new-order">Add order</button>`}</div>
+  <div class="kpis">
+    <div class="kpi"><div class="lab">Orders</div><div class="val">${st.total}</div><div class="note">${st.cancelled} cancelled</div></div>
+    <div class="kpi"><div class="lab">In kitchen</div><div class="val">${st.inKitchen}</div><div class="note">new, preparing or ready</div></div>
+    <div class="kpi"><div class="lab">Delivered</div><div class="val">${st.delivered}</div><div class="note">of ${st.total-st.cancelled} active</div></div>
+    <div class="kpi"><div class="lab">Avg prep</div><div class="val">${st.prep===null?"–":st.prep+"<small> min</small>"}</div><div class="note">order to food ready</div></div>
+    <div class="kpi"><div class="lab">Sales</div><div class="val" style="font-size:28px">${rupees(st.sales)}</div><div class="note">excl. cancelled</div></div>
+  </div>`;
+  html += planKpis();
+  if(multi()){
+    const rows = activeOutlets().map(o=>{ const os=S.orders.filter(x=>x.outlet_id===o.id), s=stats(os), al=S.inventory.filter(i=>i.outlet_id===o.id && invStatus(i).k!=="ok").length, ct=checkTotals(o.id); return {o,s,al,ct}; });
+    html += `<div class="sechead"><h2 class="sec">Outlets compared</h2><span class="sub">Checklists: ${esc(fmtDate(S.to))}</span></div>
+    ${rows.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Outlet</th><th class="num">Orders</th><th class="num">Delivered</th><th class="num">Cancelled</th><th class="num">Sales</th><th class="num">Avg prep</th><th class="num">Plan meals</th><th class="num">Stock alerts</th><th class="num">Checklists</th></tr></thead><tbody>
+      ${rows.map(({o,s,al,ct})=>`<tr><td><button class="link" type="button" data-act="pick-outlet" data-id="${esc(o.id)}">${esc(o.name)}</button></td><td class="num">${s.total}</td><td class="num">${s.delivered}</td><td class="num">${s.cancelled}</td><td class="num">${rupees(s.sales)}</td><td class="num">${s.prep===null?"–":s.prep+" min"}</td><td class="num">${(()=>{const r=dueRows(S.to).filter(x=>x.s.outlet_id===o.id);return r.filter(x=>x.st==="Delivered").length+"/"+r.filter(x=>x.st!=="Skipped").length;})()}</td><td class="num">${al?`<span class="chip warn">${al}</span>`:"0"}</td><td class="num"><span class="chip ${ct.n&&ct.d===ct.n?"ok":ct.d?"warn":"bad"}">${pct(ct.d,ct.n)}%</span></td></tr>`).join("")}
+    </tbody></table></div>`:`<div class="panel empty">No outlets yet. Add your outlets in Team.</div>`}`;
+  }
+  const byCh = CHANNELS.map(c=>[c,S.orders.filter(o=>o.channel===c).length]);
+  const other = S.orders.filter(o=>!CHANNELS.includes(o.channel)).length; if(other) byCh.push(["Other",other]);
+  const bySt = [...STATUSES,"Cancelled"].map(s=>[s,S.orders.filter(o=>o.status===s).length,null,STATUS_COLOR[s]]);
+  html += `<div class="grid2" style="margin-top:14px">
+    <div class="panel"><h3>Orders by channel</h3>${bars(byCh)}</div>
+    <div class="panel"><h3>How orders went out</h3>${bars(bySt)}<div class="sub" style="margin-top:10px">Average time from order to rider: ${st.disp===null?"–":st.disp+" min"}</div></div>`;
+  if(!singleDay()){
+    const days=[]; for(let d=S.from; d<=S.to; d=addDays(d,1)) days.push(d);
+    if(days.length<=31) html += `<div class="panel"><h3>Sales by day</h3>${bars(days.map(d=>{const os=S.orders.filter(o=>o.order_date===d&&o.status!=="Cancelled");const s=os.reduce((a,o)=>a+(+o.amount||0),0);return [fmtDate(d),s,`${rupees(s)} · ${os.length}`];}))}</div>`;
+  }
+  const alerts = S.inventory.map(it=>({it,s:invStatus(it)})).filter(x=>x.s.k!=="ok").sort((a,b)=>(a.s.k==="bad"?0:1)-(b.s.k==="bad"?0:1));
+  html += `<div class="panel"><h3>Stock alerts</h3>${alerts.length?alerts.slice(0,20).map(({it,s})=>`<div class="li"><span>${esc(it.name)} <span class="sub">· ${esc(fmtQty(it))}${multi()?" · "+esc(outletName(it.outlet_id)):""}</span></span><span class="chip ${s.k}">${esc(s.t)}</span></div>`).join(""):`<div class="empty">All stock is above minimum and within use-by.</div>`}${alerts.length>20?`<div class="sub">+${alerts.length-20} more in Stock</div>`:""}</div>`;
+  html += planPanels();
+  if(!multi()){
+    const o=S.outlet;
+    html += `<div class="panel"><h3>Checklists · ${esc(fmtDate(S.to))}</h3>${checklists().map(s=>{const n=tickIdx(s).length,d=countDone(o,s);return `<div class="li"><span>${esc(s.title)}</span><span class="chip ${n&&d===n?"ok":d?"warn":""}">${d}/${n}</span></div>`;}).join("")||`<div class="empty">No checklists yet.</div>`}</div>`;
+  }
+  return html + `</div>`;
+}
+
+/* ================= orders ================= */
+const NEXT_LABEL={Received:"Accept order",Preparing:"Food ready",Ready:"Handed to rider",Dispatched:"Delivered"};
+const ORD_TABS=[["Received","New"],["Preparing","Preparing"],["Ready","Ready"],["Dispatched","On the way"],["Delivered","Delivered"],["Cancelled","Cancelled"],["All","All"]];
+function viewOrders(){
+  const cnt=k=>k==="All"?S.orders.length:S.orders.filter(o=>o.status===k).length;
+  const cur=S.ordStatus||(["Received","Preparing","Ready"].find(k=>cnt(k))||"All");
+  const os=S.orders.filter(o=>cur==="All"||o.status===cur);
+  if(["Received","Preparing","Ready"].includes(cur)) os.sort((a,b)=>((a.times||{}).Due||receivedAt(a))-((b.times||{}).Due||receivedAt(b)));
+  const none={Received:"No new orders. This phone rings when one comes in.",Preparing:"Nothing is being cooked now.",Ready:"No food is waiting for a rider."}[cur]||"No orders here yet.";
+  return `<div class="sechead"><div><h2 class="sec">Orders</h2><div class="sub">${esc(rangeLabel())}, ${S.orders.length} orders</div></div>
+    <button class="btn" type="button" data-act="new-order">Add order</button></div>
+  <div class="filters">${ORD_TABS.map(([k,l])=>`<button class="fchip" type="button" data-act="ord-filter" data-v="${k}" aria-pressed="${cur===k}">${l}<span class="ct">${cnt(k)}</span></button>`).join("")}</div>
+  ${os.length?`<div class="tickets">${os.map(ticket).join("")}</div>`:`<div class="panel empty">${none}</div>`}`;
+}
+function ticket(o){
+  const next=NEXT_LABEL[o.status], t=o.times||{}, d=o.status==="Preparing"?dueText(o):null;
+  const times=STATUSES.filter(s=>t[s]).map(s=>`<span>${s} ${fmtTime(t[s])}</span>`).join("");
+  return `<article class="ticket${d&&d.late?" is-late":""}">
+    <div class="th"><div><div class="code">#${esc(o.code||"—")}</div><div class="meta">${esc(o.channel||"")}, ${fmtTime(receivedAt(o))}${!singleDay()?", "+esc(fmtDate(o.order_date)):""}${multi()?", "+esc(outletName(o.outlet_id)):""}</div></div>
+      <span class="chip ${STATUS_CHIP[o.status]||""}">${esc((ORD_TABS.find(x=>x[0]===o.status)||[0,o.status])[1])}</span></div>
+    <div class="items">${esc(o.items||"")}${o.note?`\n<span class="sub">Note: ${esc(o.note)}</span>`:""}${o.status==="Cancelled"&&t.Reason?`\n<span class="sub">Rejected: ${esc(t.Reason)}</span>`:""}</div>
+    ${d?`<div class="timer"><span class="sub">Ready by ${fmtTime(t.Due)}</span><b data-due="${esc(o.id)}" class="${d.late?"late":""}">${d.t}</b></div>`:""}
+    ${times?`<div class="times">${times}</div>`:""}
+    <div class="tf"><span class="amt">${+o.amount?rupees(o.amount):""}</span>
+      <button class="btn small" type="button" data-act="print" data-id="${esc(o.id)}">Print</button><button class="btn small" type="button" data-act="edit-order" data-id="${esc(o.id)}">Edit</button>
+      ${next?`<button class="btn primary" type="button" data-act="${o.status==="Received"?"open-alert":"advance"}" data-id="${esc(o.id)}">${next}</button>`:""}</div></article>`;
+}
+
+/* ================= stock ================= */
+function viewStock(){
+  const cats=["All",...INV_CATS.filter(c=>S.inventory.some(i=>i.category===c)),"Alerts"];
+  let items=[...S.inventory];
+  if(S.invCat==="Alerts") items=items.filter(i=>invStatus(i).k!=="ok"); else if(S.invCat!=="All") items=items.filter(i=>i.category===S.invCat);
+  const q=S.invQ.trim().toLowerCase(); if(q) items=items.filter(i=>(i.name||"").toLowerCase().includes(q));
+  const groupKey = multi() ? i=>outletName(i.outlet_id) : i=>INV_CATS.includes(i.category)?i.category:"Other";
+  const keys=[...new Set(items.map(groupKey))].sort((a,b)=> multi()? a.localeCompare(b) : INV_CATS.indexOf(a)-INV_CATS.indexOf(b));
+  return `<div class="sechead"><div><h2 class="sec">Stock</h2><div class="sub">What's in the kitchen now. Tap − / + after use or delivery.</div></div>
+    <button class="btn primary" type="button" data-act="new-item">+ Add item</button></div>
+  <div class="filters wrapf"><input class="search" id="invSearch" placeholder="Search items" value="${esc(S.invQ)}" aria-label="Search items"></div>
+  <div class="filters">${cats.map(c=>`<button class="fchip" type="button" data-act="inv-filter" data-v="${esc(c)}" aria-pressed="${S.invCat===c}">${esc(c)}</button>`).join("")}</div>
+  ${keys.length?`<div class="stock">${keys.map(k=>`<div class="sgroup">${esc(k)}</div>`+items.filter(i=>groupKey(i)===k).sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(it=>{const s=invStatus(it),dd=daysUntil(it.expiry);return `<div class="srow">
+      <div class="nm">${esc(it.name)}</div>
+      <div class="qty"><button class="icon" type="button" data-act="qty" data-id="${esc(it.id)}" data-d="-1" aria-label="Less ${esc(it.name)}">−</button><span class="v">${esc(fmtQty(it))}</span><button class="icon" type="button" data-act="qty" data-id="${esc(it.id)}" data-d="1" aria-label="More ${esc(it.name)}">+</button></div>
+      <div class="mt"><span class="chip ${s.k}">${esc(s.t)}</span>${it.location?`<span>${esc(it.location)}</span>`:""}${+it.min_qty?`<span>Min ${esc(+it.min_qty+" "+it.unit)}</span>`:""}${it.expiry?`<span>Use by ${esc(fmtDate(it.expiry))}${dd!==null&&dd>=0&&dd<=7?` (${dd===0?"today":dd+"d"})`:""}</span>`:""}<button class="btn small" type="button" data-act="edit-item" data-id="${esc(it.id)}" style="margin-left:auto">Edit</button></div></div>`;}).join("")).join("")}</div>`
+  :`<div class="panel empty">${S.inventory.length?"No items match.":"No stock items yet. Add your first item with “+ Add item”."}</div>`}`;
+}
+
+/* ================= checklists ================= */
+function viewChecks(){
+  if(S.checkView==="temp") return checkSeg()+viewTemps();
+  if(S.checkView==="waste") return checkSeg()+viewWaste();
+  const lists=checklists();
+  const head=checkSeg()+`<div class="sechead"><div><h2 class="sec">Checklists · ${esc(fmtDate(S.to))}</h2><div class="sub">${multi()?"Pick an outlet at the top to see or tick its lists.":"Tick each task as it's done. Lists start fresh every day."}</div></div></div>`;
+  if(!lists.length) return head+`<div class="panel empty">No checklists yet.</div>`;
+  if(multi()){
+    const outs=activeOutlets();
+    return head+`<div class="tablewrap"><table class="t matrix"><thead><tr><th>Outlet</th>${lists.map(s=>`<th class="num">${esc(s.title.replace(/ checklist/i,""))}</th>`).join("")}</tr></thead><tbody>
+    ${outs.map(o=>`<tr><td><button class="link" type="button" data-act="pick-outlet" data-id="${esc(o.id)}">${esc(o.name)}</button></td>${lists.map(s=>{const n=tickIdx(s).length,d=countDone(o.id,s);return `<td class="cell"><span class="chip ${n&&d===n?"ok":d?"warn":"bad"}">${d}/${n}</span></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  const o=S.outlet;
+  return head+`<div class="sops">${lists.map(s=>{const ti=tickIdx(s),n=ti.length,d=countDone(o,s),done=doneFor(o,s.id);return `<article class="sop" data-sop="${esc(s.id)}">
+    <div class="sh"><div><span class="chip">${esc(s.category||"")}</span><h4>${esc(s.title)}</h4></div><span class="chip cnt ${n&&d===n?"ok":d?"warn":""}">${d}/${n}</span></div>
+    ${s.intro?`<div class="intro">${esc(s.intro)}</div>`:""}
+    <div class="prog"><span style="width:${n?d/n*100:0}%"></span></div>
+    <ol>${(s.steps||[]).map((st,i)=>isHead(st)?`<li class="hd">${esc(st.replace(/^##\s*/,""))}</li>`:`<li><label><input type="checkbox" id="chk-${esc(s.id)}-${i}" data-act="tick" data-id="${esc(s.id)}" data-i="${i}" ${done[i]?"checked":""}><span class="t">${esc(st.replace(/^!\s*/,""))}</span></label></li>`).join("")}</ol>
+    <div class="sf"><span>${n} tasks</span>${S.isAdmin?`<button class="btn small" type="button" data-act="edit-sop" data-id="${esc(s.id)}">Edit list</button>`:""}</div></article>`;}).join("")}</div>`;
+}
+
+/* ================= SOP + recipes ================= */
+function viewGuide(){
+  const seg=`<div class="seg" role="group" aria-label="Show"><button type="button" data-act="guide" data-v="sop" aria-pressed="${S.guide==="sop"}">Kitchen SOP</button><button type="button" data-act="guide" data-v="rec" aria-pressed="${S.guide==="rec"}">Recipe cards</button></div>`;
+  return S.guide==="rec" ? viewRecipes(seg) : viewSop(seg);
+}
+function guideLines(steps){ return (steps||[]).map(t=> isHead(t)?`<h5>${esc(t.replace(/^##\s*/,""))}</h5>` : isNever(t)?`<div class="never">${esc(t.replace(/^!\s*/,""))}</div>` : `<div class="ln${/^\d+\.\s/.test(t)?" num":""}">${esc(t)}</div>`).join(""); }
+function viewSop(seg){
+  const g=S.sops.filter(s=>s.kind==="guide").sort((a,b)=>a.sort-b.sort);
+  return `<div class="sechead">${seg}${S.isAdmin?`<button class="btn primary" type="button" data-act="new-sop">+ Add SOP</button>`:""}</div>
+  <p class="sub" style="margin:-4px 0 12px">How we run the HealthOrigin kitchen. Every person, every shift, every day.</p>
+  ${g.length?`<div class="guides">${g.map(s=>`<details class="guide" data-gid="${esc(s.id)}" ${S.openGuides.has(s.id)?"open":""}>
+    <summary><span class="no">${s.section?String(s.section).padStart(2,"0"):"–"}</span><span><div class="gt">${esc(s.title)}</div>${s.intro?`<div class="gi">${esc(s.intro)}</div>`:""}</span><span class="caret" aria-hidden="true">›</span></summary>
+    <div class="gbody">${guideLines(s.steps)}${S.isAdmin?`<div style="margin-top:10px"><button class="btn small" type="button" data-act="edit-sop" data-id="${esc(s.id)}">Edit section</button></div>`:""}</div></details>`).join("")}</div>`:`<div class="panel empty">No SOP sections yet.</div>`}`;
+}
+function typeChip(t){ return `<span class="chip ${t==="VEG"?"veg":t==="NON-VEG"?"nonveg":t==="EGG"?"egg":""}">${esc(t||"")}</span>`; }
+function viewRecipes(seg){
+  const groups=["All",...REC_GROUPS.filter(g=>S.recipes.some(r=>r.grp===g))];
+  let rs=[...S.recipes].sort((a,b)=>a.sort-b.sort);
+  if(S.recGroup!=="All") rs=rs.filter(r=>r.grp===S.recGroup);
+  if(S.recType!=="All") rs=rs.filter(r=>r.type===S.recType || (S.recType!=="EGG" && r.type==="VEG / NON-VEG"));
+  const q=S.recQ.trim().toLowerCase(); if(q) rs=rs.filter(r=>((r.name||"")+" "+(r.ingredients||[]).map(x=>x[0]).join(" ")).toLowerCase().includes(q));
+  const isDish=r=>!["Base prep","Sauces & dressings"].includes(r.grp);
+  return `<div class="sechead">${seg}${S.isAdmin?`<button class="btn primary" type="button" data-act="new-recipe">+ Add recipe</button>`:""}</div>
+  <div class="filters wrapf"><input class="search" id="recSearch" placeholder="Search dish or ingredient" value="${esc(S.recQ)}" aria-label="Search recipes"></div>
+  <div class="filters">${["All","VEG","NON-VEG","EGG"].map(t=>`<button class="fchip" type="button" data-act="rec-type" data-v="${t}" aria-pressed="${S.recType===t}">${t==="All"?"All types":t}</button>`).join("")}</div>
+  <div class="filters">${groups.map(g=>`<button class="fchip" type="button" data-act="rec-group" data-v="${esc(g)}" aria-pressed="${S.recGroup===g}">${esc(g)}</button>`).join("")}</div>
+  ${rs.length?`<div class="recipes">${rs.map(r=>`<article class="rcard">
+    <div class="rh"><div style="min-width:0">${typeChip(r.type)} <span class="chip">${esc(r.grp||"")}</span><h4>${esc(r.name)}</h4>
+      <div class="rm">${[r.container,r.tools?"Tools: "+r.tools:"",r.yield].filter(Boolean).map(esc).join(" · ")}</div></div>
+      ${r.total?`<div class="tot"><span>Total</span><b>${esc(r.total)}</b></div>`:""}</div>
+    <div class="rb">
+      ${(r.ingredients||[]).length?`<div><h6>${isDish(r)?"Weigh these":"Ingredients"}</h6><table class="weigh">${r.ingredients.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1]||"")}</td></tr>`).join("")}</table></div>`:""}
+      ${(r.steps||[]).length?`<div><h6>${isDish(r)?"How to build":"Method"}</h6><ol class="st">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
+      ${isDish(r)?`<div><h6>Check before packing</h6><div class="rm">${esc(DISH_CHECK)}</div></div>`:""}
+      ${r.dont?`<div class="dont"><b>Don't:</b> ${esc(r.dont)}</div>`:""}
+      ${r.note?`<div class="rnote">${esc(r.note)}</div>`:""}
+    </div>
+    <div class="rf"><span>${r.use_within?"Use within: "+esc(r.use_within):""}</span>${S.isAdmin?`<button class="btn small" type="button" data-act="edit-recipe" data-id="${esc(r.id)}">Edit</button>`:""}</div></article>`).join("")}</div>`
+  :`<div class="panel empty">${S.recipes.length?"No recipes match.":"No recipe cards yet."}</div>`}`;
+}
+
+/* ================= team (admin) ================= */
+function viewTeam(){
+  if(!S.isAdmin) return "";
+  const pend=S.people.filter(p=>p.status==="pending"), rest=S.people.filter(p=>p.status!=="pending");
+  const person=p=>`<div class="person"><div><div class="pn">${esc(p.name||"(no name)")}${p.id===S.profile.id?" (you)":""}</div></div>
+    <div class="acts">${p.status==="pending"?`<button class="btn small primary" type="button" data-act="approve" data-id="${esc(p.id)}">Approve</button>`:""}<button class="btn small" type="button" data-act="edit-person" data-id="${esc(p.id)}">Edit</button></div>
+    <div class="pm"><span>${esc(p.phone)}</span><span class="chip ${p.role==="admin"?"acc":""}">${esc(p.role)}</span><span class="chip ${p.status==="active"?"ok":p.status==="pending"?"warn":"bad"}">${esc(p.status)}</span><span>${p.role==="admin"?"All outlets":esc(p.outlet_id?outletName(p.outlet_id):"No outlet")}</span></div></div>`;
+  return `<div class="sechead"><div><h2 class="sec">Outlets</h2><div class="sub">Each outlet keeps its own orders, stock and checklists.</div></div>
+    <button class="btn primary" type="button" data-act="new-outlet">+ Add outlet</button></div>
+  ${S.outlets.length?`<div class="people">${S.outlets.map(o=>`<div class="person"><div class="pn">${esc(o.name)}</div><div class="acts"><button class="btn small" type="button" data-act="edit-outlet" data-id="${esc(o.id)}">Edit</button></div>
+    <div class="pm"><span class="chip ${o.active?"ok":""}">${o.active?"Open":"Closed"}</span>${o.veg_only?`<span class="chip veg">Veg only</span>`:""}<span>${S.people.filter(p=>p.outlet_id===o.id&&p.status==="active").length} staff</span></div></div>`).join("")}</div>`
+   :`<div class="panel empty">No outlets yet. Add your first outlet, then approve staff into it.</div>`}
+  <div class="sechead"><div><h2 class="sec">Staff</h2><div class="sub">New staff register from the login screen with their phone and a 6-digit PIN. Approve them here and choose their outlet.</div></div>
+    <button class="btn" type="button" data-act="reload-people">Refresh</button></div>
+  ${pend.length?`<h3 class="sgroup" style="margin:0 0 6px">Waiting for approval (${pend.length})</h3><div class="people" style="margin-bottom:14px">${pend.map(person).join("")}</div>`:""}
+  <div class="people">${rest.map(person).join("")||`<div class="panel empty">No staff yet.</div>`}</div>`;
+}
+
+/* ================= dialogs ================= */
+const dlg=$("#dlg"), form=$("#dlgForm"); let onSubmit=null;
+function openDialog(html, submit){ form.innerHTML=html; onSubmit=submit; try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } const f=form.querySelector("input:not([type=hidden]),select,textarea"); if(f && window.innerWidth>700) f.focus(); }
+function closeDialog(){ try{ dlg.close(); }catch(e){ dlg.removeAttribute("open"); } onSubmit=null; }
+form.addEventListener("submit", async e => { e.preventDefault(); if(!onSubmit) return; const btns=form.querySelectorAll("button"); btns.forEach(b=>b.disabled=true); let r; try{ r=await onSubmit(new FormData(form), e.submitter); }catch(err){ r=friendly(err); } btns.forEach(b=>b.disabled=false); if(typeof r==="string"){ const el=form.querySelector(".err"); if(el) el.textContent=r; } else closeDialog(); });
+form.addEventListener("click", e => { if(e.target.closest("[data-close]")){ e.preventDefault(); closeDialog(); } });
+const opts=(arr,sel)=>arr.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(l)}</option>`;}).join("");
+const delBtn = isNew => isNew?"":`<button class="btn danger left" value="delete" type="submit">Delete</button>`;
+const actions = (isNew,label) => `<div class="err"></div><div class="dact">${delBtn(isNew)}<button class="btn" data-close type="button">Cancel</button><button class="btn primary" value="save" type="submit">${label}</button></div>`;
+function armDelete(sub){ if(sub && sub.value==="delete"){ if(sub.dataset.armed!=="1"){ sub.dataset.armed="1"; sub.textContent="Tap again to delete"; return "Deleting can't be undone."; } return true; } return false; }
+function outletField(sel){ return S.isAdmin ? `<label class="field"><span>Outlet</span><select name="outlet_id" required>${opts([["","Choose outlet"],...activeOutlets().map(o=>[o.id,o.name])], sel||"")}</select></label>` : ""; }
+const pickOutlet = fd => S.isAdmin ? fd.get("outlet_id") : S.profile.outlet_id;
+
+function orderDialog(o){
+  const isNew=!o; const defOutlet = S.outlet!=="all" ? S.outlet : "";
+  if(isNew){ const day=S.to; const sameDay=S.orders.filter(x=>x.outlet_id===defOutlet && x.order_date===day).length; o={channel:"Direct / WhatsApp",status:S.isAdmin?"Received":"Preparing",code:String(sameDay+1).padStart(3,"0"),outlet_id:defOutlet,order_date:day,times:{}}; }
+  openDialog(`<h3>${isNew?"New order":"Order #"+esc(o.code)}</h3>
+   ${isNew?outletField(o.outlet_id):(multi()?`<div class="sub">${esc(outletName(o.outlet_id))} · ${esc(fmtDate(o.order_date))}</div>`:"")}
+   <div class="row2"><label class="field"><span>Order no.</span><input name="code" value="${esc(o.code||"")}" required></label>
+   <label class="field"><span>Channel</span><select name="channel">${opts(CHANNELS,o.channel)}</select></label></div>
+   <label class="field"><span>Items (one per line)</span><textarea name="items" required placeholder="1 × Grilled Chicken Power Bowl">${esc(o.items||"")}</textarea></label>
+   <div class="row2"><label class="field"><span>Amount (₹)</span><input name="amount" type="number" inputmode="numeric" min="0" step="1" value="${esc(+o.amount||"")}"></label>
+   <label class="field"><span>Status</span><select name="status">${opts([...STATUSES,"Cancelled"],o.status)}</select></label></div>
+   <label class="field"><span>Note (optional)</span><input name="note" value="${esc(o.note||"")}" placeholder="No onion, less spicy…"></label>
+   ${actions(isNew, isNew?"Add order":"Save")}`,
+  async (fd,sub) => {
+    const del=armDelete(sub); if(typeof del==="string") return del;
+    if(del===true){ await run(sb.from("orders").delete().eq("id",o.id),"Order deleted"); scheduleReload(10); return; }
+    const outlet = isNew ? pickOutlet(fd) : o.outlet_id; if(!outlet) return "Choose the outlet.";
+    const items=fd.get("items").trim(); if(!items) return "Add the items.";
+    const status=fd.get("status"), now=Date.now(), times={...(o.times||{})};
+    if(!times[status]) times[status]=now; if(isNew && !times.Received && status!=="Cancelled") times.Received=now; if(isNew && status==="Preparing") times.Due=now+PREP_DEFAULT*60000;
+    const row={outlet_id:outlet,order_date:o.order_date,code:fd.get("code").trim(),channel:fd.get("channel"),items,amount:+fd.get("amount")||0,status,note:fd.get("note").trim(),times};
+    if(isNew) await run(sb.from("orders").insert(row),"Order added"); else await run(sb.from("orders").update(row).eq("id",o.id),"Order saved");
+    scheduleReload(10);
+  });
+}
+async function advance(id){
+  const o=S.orders.find(x=>x.id===id); if(!o) return;
+  const next=STATUSES[STATUSES.indexOf(o.status)+1]; if(!next) return;
+  const times={...(o.times||{}),[next]:Date.now()};
+  const prev=o.status; o.status=next; o.times=times; renderView();
+  try{ await run(sb.from("orders").update({status:next,times}).eq("id",id), `#${o.code}: ${NEXT_LABEL[prev].toLowerCase()}`); }catch(e){ scheduleReload(10); }
+}
+function itemDialog(it){
+  const isNew=!it; it=it||{category:INV_CATS[0],location:LOCATIONS[0],unit:"kg",step:1,qty:0,min_qty:0,outlet_id:S.outlet!=="all"?S.outlet:""};
+  openDialog(`<h3>${isNew?"Add stock item":"Edit item"}</h3>
+   ${isNew?outletField(it.outlet_id):(multi()?`<div class="sub">${esc(outletName(it.outlet_id))}</div>`:"")}
+   <label class="field"><span>Item name</span><input name="name" value="${esc(it.name||"")}" required placeholder="Chicken breast (boneless)"></label>
+   <div class="row2"><label class="field"><span>Category</span><select name="category">${opts(INV_CATS,it.category)}</select></label>
+   <label class="field"><span>Kept in</span><select name="location">${opts(LOCATIONS,it.location)}</select></label></div>
+   <div class="row3"><label class="field"><span>Quantity</span><input name="qty" type="number" inputmode="decimal" step="any" min="0" value="${esc(invQty(it))}" required></label>
+   <label class="field"><span>Unit</span><select name="unit">${opts(UNITS,it.unit)}</select></label>
+   <label class="field"><span>− / + step</span><input name="step" type="number" inputmode="decimal" step="any" min="0.01" value="${esc(+it.step||1)}"></label></div>
+   <div class="row2"><label class="field"><span>Minimum level</span><input name="min_qty" type="number" inputmode="decimal" step="any" min="0" value="${esc(+it.min_qty||0)}"></label>
+   <label class="field"><span>Use by (optional)</span><input name="expiry" type="date" value="${esc(it.expiry||"")}"></label></div>
+   ${actions(isNew, isNew?"Add item":"Save")}`,
+  async (fd,sub) => {
+    const del=armDelete(sub); if(typeof del==="string") return del;
+    if(del===true){ await run(sb.from("inventory").delete().eq("id",it.id),"Item deleted"); scheduleReload(10); return; }
+    const outlet = isNew ? pickOutlet(fd) : it.outlet_id; if(!outlet) return "Choose the outlet.";
+    const name=fd.get("name").trim(); if(!name) return "Enter the item name.";
+    const row={outlet_id:outlet,name,category:fd.get("category"),location:fd.get("location"),qty:+fd.get("qty")||0,unit:fd.get("unit"),step:+fd.get("step")||1,min_qty:+fd.get("min_qty")||0,expiry:fd.get("expiry")||null,updated_at:new Date().toISOString()};
+    delete S.pending[it.id];
+    if(isNew) await run(sb.from("inventory").insert(row),"Item added"); else await run(sb.from("inventory").update(row).eq("id",it.id),"Item saved");
+    scheduleReload(10);
+  });
+}
+const qtyTimers={};
+function bumpQty(id,dir){
+  const it=S.inventory.find(x=>x.id===id); if(!it) return;
+  const step=+it.step||1, cur=invQty(it);
+  if(dir<0 && cur<=0) return;
+  S.pending[id]=Math.round(((S.pending[id]||0)+dir*Math.min(step, dir<0?cur:step))*1000)/1000;
+  renderView();
+  clearTimeout(qtyTimers[id]);
+  qtyTimers[id]=setTimeout(async()=>{
+    const delta=S.pending[id]; if(!delta) return;
+    const { data, error } = await sb.rpc("adjust_stock",{ p_id:id, p_delta:delta });
+    if(error){ toast(friendly(error)); delete S.pending[id]; renderView(); return; }
+    S.pending[id]=Math.round(((S.pending[id]||0)-delta)*1000)/1000; if(!S.pending[id]) delete S.pending[id];
+    if(data!==null && data!==undefined) it.qty=data;
+    renderView();
+  },700);
+}
+async function tick(sopId,i,on){
+  const o=S.outlet; if(o==="all") return;
+  let row=S.checks.find(c=>c.outlet_id===o&&c.sop_id===sopId);
+  if(!row){ row={outlet_id:o,sop_id:sopId,check_date:S.to,done:{}}; S.checks.push(row); }
+  const d={...row.done}; if(on) d[i]=true; else delete d[i]; row.done=d;
+  updateSopCard(sopId);
+  const { data, error } = await sb.rpc("set_check",{ p_outlet:o, p_date:S.to, p_sop:sopId, p_idx:i, p_on:on });
+  if(error){ toast(friendly(error)); scheduleReload(10); return; }
+  row.done=data||{}; updateSopCard(sopId);
+}
+function updateSopCard(sopId){
+  const card=document.querySelector(`.sop[data-sop="${CSS.escape(sopId)}"]`), s=S.sops.find(x=>x.id===sopId); if(!card||!s) return;
+  const n=tickIdx(s).length, d=countDone(S.outlet,s), done=doneFor(S.outlet,sopId);
+  card.querySelector(".prog span").style.width=(n?d/n*100:0)+"%";
+  const c=card.querySelector(".cnt"); c.textContent=d+"/"+n; c.className="chip cnt "+(n&&d===n?"ok":d?"warn":"");
+  card.querySelectorAll("input[data-act=tick]").forEach(cb=>{ cb.checked=!!done[cb.dataset.i]; });
+}
+function sopDialog(s){
+  const isNew=!s; s=s||{kind:"checklist",category:SOP_CATS[0],steps:[],sort:checklists().length+1};
+  const num = s.kind==="guide" ? (s.section||1) : (s.sort||1);
+  openDialog(`<h3>${isNew?"Add SOP":"Edit SOP"}</h3>
+   <label class="field"><span>Title</span><input name="title" value="${esc(s.title||"")}" required></label>
+   <div class="row3"><label class="field"><span>Type</span><select name="kind">${opts([["checklist","Daily checklist"],["guide","SOP section"]],s.kind)}</select></label>
+   <label class="field"><span>Category</span><select name="category">${opts(SOP_CATS,s.category)}</select></label>
+   <label class="field"><span>Number / order</span><input name="num" type="number" min="1" value="${esc(num)}"></label></div>
+   <label class="field"><span>Short intro (optional)</span><input name="intro" value="${esc(s.intro||"")}"></label>
+   <label class="field"><span>Lines (one per line)</span><textarea name="steps" required style="min-height:220px">${esc((s.steps||[]).join("\n"))}</textarea></label>
+   <div class="sub">Start a line with <b>##</b> for a heading, or <b>!</b> for a red “Never” warning.</div>
+   ${actions(isNew, isNew?"Add":"Save")}`,
+  async (fd,sub) => {
+    const del=armDelete(sub); if(typeof del==="string") return del;
+    if(del===true){ await run(sb.from("sops").delete().eq("id",s.id),"Deleted"); await loadStatic(); renderView(); return; }
+    const steps=fd.get("steps").split("\n").map(x=>x.trim()).filter(Boolean); if(!steps.length) return "Add at least one line.";
+    const kind=fd.get("kind"), n=+fd.get("num")||1;
+    const row={kind,title:fd.get("title").trim(),category:fd.get("category"),intro:fd.get("intro").trim(),steps,sort:kind==="guide"?100+n:n,section:kind==="guide"?n:null};
+    if(isNew){ row.id=(kind==="guide"?"sec-":"cl-")+Date.now().toString(36); await run(sb.from("sops").insert(row),"Added"); }
+    else await run(sb.from("sops").update(row).eq("id",s.id),"Saved");
+    await loadStatic(); renderView();
+  });
+}
+function recipeDialog(r){
+  const isNew=!r; r=r||{grp:REC_GROUPS[2],type:"VEG",ingredients:[],steps:[],sort:S.recipes.length+1};
+  const f=(n,l,v,ph)=>`<label class="field"><span>${l}</span><input name="${n}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"></label>`;
+  openDialog(`<h3>${isNew?"Add recipe card":"Edit recipe card"}</h3>
+   ${f("name","Dish name",r.name)}
+   <div class="row3"><label class="field"><span>Group</span><select name="grp">${opts(REC_GROUPS,r.grp)}</select></label>
+   <label class="field"><span>Type</span><select name="type">${opts(REC_TYPES,r.type)}</select></label>${f("total","Total",r.total,"380 g")}</div>
+   <div class="row2">${f("container","Container",r.container,"Bowl container")}${f("tools","Tools",r.tools,"GREEN tools")}</div>
+   <div class="row2">${f("yield","Yield (base preps)",r.yield,"20 portions × 150 g")}${f("use_within","Use within",r.use_within,"24 hours in fridge")}</div>
+   <label class="field"><span>Ingredients — one per line: name | quantity</span><textarea name="ingredients" required>${esc((r.ingredients||[]).map(x=>x[0]+" | "+(x[1]||"")).join("\n"))}</textarea></label>
+   <label class="field"><span>Steps (one per line)</span><textarea name="steps" required>${esc((r.steps||[]).join("\n"))}</textarea></label>
+   ${f("dont","Don't (optional)",r.dont)}${f("note","Note (optional)",r.note)}
+   ${actions(isNew, isNew?"Add recipe":"Save")}`,
+  async (fd,sub) => {
+    const del=armDelete(sub); if(typeof del==="string") return del;
+    if(del===true){ await run(sb.from("recipes").delete().eq("id",r.id),"Recipe deleted"); await loadStatic(); renderView(); return; }
+    const name=fd.get("name").trim(); if(!name) return "Enter the dish name.";
+    const ingredients=fd.get("ingredients").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.lastIndexOf("|");return i<0?[x,""]:[x.slice(0,i).trim(),x.slice(i+1).trim()];});
+    const steps=fd.get("steps").split("\n").map(x=>x.trim()).filter(Boolean);
+    const row={name,grp:fd.get("grp"),type:fd.get("type"),total:fd.get("total").trim(),container:fd.get("container").trim(),tools:fd.get("tools").trim(),yield:fd.get("yield").trim(),use_within:fd.get("use_within").trim(),ingredients,steps,dont:fd.get("dont").trim(),note:fd.get("note").trim(),sort:r.sort||999};
+    if(isNew){ row.id="r-"+Date.now().toString(36); await run(sb.from("recipes").insert(row),"Recipe added"); }
+    else await run(sb.from("recipes").update(row).eq("id",r.id),"Recipe saved");
+    await loadStatic(); renderView();
+  });
+}
+function outletDialog(o){
+  const isNew=!o; o=o||{name:"",active:true,veg_only:false};
+  openDialog(`<h3>${isNew?"Add outlet":"Edit outlet"}</h3>
+   <label class="field"><span>Outlet name</span><input name="name" value="${esc(o.name)}" required placeholder="Gota kitchen"></label>
+   <label class="field"><span>Status</span><select name="active">${opts([["1","Open"],["0","Closed (hidden from staff choices)"]],o.active?"1":"0")}</select></label>
+   <label class="field"><span>Food</span><select name="veg">${opts([["0","Veg and non-veg"],["1","Veg only (blocks non-veg plans)"]],o.veg_only?"1":"0")}</select></label>
+   ${actions(true, isNew?"Add outlet":"Save")}`,
+  async fd => {
+    const name=fd.get("name").trim(); if(!name) return "Enter the outlet name.";
+    const veg_only=fd.get("veg")==="1";
+    if(!isNew && veg_only && S.subs.some(s=>s.outlet_id===o.id && s.status!=="Ended" && s.diet!=="VEG")) return "This outlet still has non-veg or mix subscribers. Move or end those plans first.";
+    const row={name,active:fd.get("active")==="1",veg_only};
+    if(isNew) await run(sb.from("outlets").insert(row),"Outlet added"); else await run(sb.from("outlets").update(row).eq("id",o.id),"Outlet saved");
+    await loadStatic(); renderView();
+  });
+}
+function personDialog(p, approving){
+  const self = p.id===S.profile.id;
+  openDialog(`<h3>${approving?"Approve staff":"Edit person"}</h3>
+   <div class="sub">${esc(p.name)} · ${esc(p.phone)}</div>
+   <label class="field"><span>Name</span><input name="name" value="${esc(p.name)}" required></label>
+   <div class="row2"><label class="field"><span>Role</span><select name="role" ${self?"disabled":""}>${opts([["staff","Staff (one outlet)"],["admin","Admin (all outlets)"]],p.role)}</select></label>
+   <label class="field"><span>Status</span><select name="status" ${self?"disabled":""}>${opts([["active","Active"],["pending","Waiting"],["blocked","Blocked"]],approving?"active":p.status)}</select></label></div>
+   <label class="field"><span>Outlet</span><select name="outlet_id">${opts([["","No outlet"],...activeOutlets().map(o=>[o.id,o.name])],p.outlet_id||"")}</select></label>
+   ${self?`<div class="sub">You can't change your own role or status.</div>`:`<div class="row2" style="align-items:end"><label class="field"><span>New 6-digit PIN (optional)</span><input name="pin" inputmode="numeric" maxlength="6" placeholder="Leave empty to keep"></label><span class="sub">Use this if they forgot their PIN.</span></div>`}
+   ${actions(true, approving?"Approve":"Save")}`,
+  async fd => {
+    const role = self ? p.role : fd.get("role"), status = self ? p.status : fd.get("status"), outlet=fd.get("outlet_id")||null;
+    if(role==="staff" && status==="active" && !outlet) return "Choose an outlet for this staff member.";
+    const pin=(fd.get("pin")||"").trim(); if(pin && !/^\d{6}$/.test(pin)) return "PIN must be 6 digits.";
+    await run(sb.from("profiles").update({name:fd.get("name").trim(),role,status,outlet_id:outlet}).eq("id",p.id));
+    if(pin) await run(sb.rpc("admin_reset_pin",{p_user:p.id,p_pin:pin}),"PIN changed");
+    toast(approving?"Approved":"Saved");
+    await loadStatic(); renderView();
+  });
+}
+function accountDialog(){
+  openDialog(`<h3>${esc(S.profile.name||"Account")}</h3>
+   <div class="sub">${esc(S.profile.phone)} · ${S.isAdmin?"Admin":"Staff · "+esc(outletName(S.profile.outlet_id))}</div>
+   <div id="installArea">${installHint()}</div>
+   <div class="dact"><button class="btn danger left" type="submit" value="logout">Log out</button><button class="btn" data-close type="button">Close</button></div>`,
+  async (fd,sub) => { if(sub && sub.value==="logout"){ await sb.auth.signOut(); } });
+}
+
+/* ================= subscribers ================= */
+const isSunday = d => new Date(d+"T00:00:00").getDay()===0;
+const delFor = (sid,d,slot) => S.dels.find(x=>x.subscriber_id===sid && x.ddate===d && x.slot===slot);
+const mealsLeft = s => Math.max(0, s.meals-(S.usage[s.id]||0));
+const slotsOf = s => s.slot==="Lunch + Dinner" ? SLOTS : [s.slot];
+/* Everyone due on day d. Rows already recorded stay visible even if the plan has since ended or paused. */
+function dueRows(d){
+  const rows=[];
+  S.subs.forEach(s=>{ let left=mealsLeft(s);
+    slotsOf(s).concat(SLOTS.filter(x=>!slotsOf(s).includes(x))).forEach(slot=>{ const rec=delFor(s.id,d,slot);
+      if(rec && rec.status!=="Planned"){ rows.push({s,slot,rec,st:rec.status}); if(rec.status==="Packed") left--; return; }
+      if(!slotsOf(s).includes(slot) || s.status!=="Active" || s.start_date>d || isSunday(d) || left<=0) return;
+      left--; rows.push({s,slot,rec,st:"Planned"}); }); });
+  return rows;
+}
+function dishesFor(s){
+  const groups = s.kind==="Salad"?["Protein Salad"]:s.kind==="Smoothie"?["Smoothie"]:["Power Bowl","Balanced Meal"];
+  const veg = s.diet==="VEG" || vegOnly(s.outlet_id);
+  return S.recipes.filter(r=>groups.includes(r.grp) && (veg ? r.type==="VEG" : s.diet==="NON-VEG" && s.kind!=="Smoothie" ? r.type!=="VEG" : true)).map(r=>r.name);
+}
+const recentDishes = (sid,d,slot) => S.dels.filter(x=>x.subscriber_id===sid && x.dish && x.status!=="Skipped" && x.ddate>=addDays(d,-6) && x.ddate<=d && !(x.ddate===d && x.slot===slot)).map(x=>x.dish);
+const dietChip = d => `<span class="chip ${d==="VEG"?"veg":d==="MIX"?"egg":"nonveg"}">${esc(d)}</span>`;
+const waLink = (s,text) => `https://wa.me/91${cleanPhone(s.phone)}?text=${encodeURIComponent(text)}`;
+function viewSubs(){
+  const seg=`<div class="sechead"><div class="seg" role="group" aria-label="Show">${[["day","Deliveries"],["people","Subscribers"],...(S.isAdmin?[["plans","Prices"]]:[])].map(([v,l])=>`<button type="button" data-act="sub-view" data-v="${v}" aria-pressed="${S.subView===v}">${l}</button>`).join("")}</div>
+    ${S.subView==="plans"?`<button class="btn primary" type="button" data-act="new-plan">+ Add plan</button>`:`<button class="btn primary" type="button" data-act="new-sub">+ Add subscriber</button>`}</div>`;
+  return seg + (S.subView==="people"?subPeople():S.subView==="plans"&&S.isAdmin?subPlans():subDay());
+}
+function subDay(){
+  const rows=dueRows(S.to), live=rows.filter(r=>r.st!=="Skipped");
+  if(!rows.length) return `<div class="panel empty">${isSunday(S.to)?"Sunday: no plan deliveries.":"No plan meals for "+esc(fmtDate(S.to))+". Add a subscriber or pick another day."}</div>`;
+  const count=(f)=>live.filter(f).length;
+  const dishes={}; live.forEach(r=>{const k=(r.rec&&r.rec.dish)||"Dish not chosen"; dishes[k]=(dishes[k]||0)+1;});
+  return `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><div class="lab">To make</div><div class="val">${live.length}</div><div class="note">${count(r=>r.s.diet==="VEG")} veg · ${count(r=>r.s.diet==="MIX")} mix · ${count(r=>r.s.diet==="NON-VEG")} non-veg</div></div>
+    <div class="kpi"><div class="lab">Delivered</div><div class="val">${count(r=>r.st==="Delivered")}</div><div class="note">${count(r=>r.st==="Packed")} packed · ${rows.length-live.length} skipped</div></div></div>
+  <div class="panel" style="margin-bottom:12px"><h3>Prep list · ${esc(fmtDate(S.to))}</h3>${Object.entries(dishes).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="li"><span>${esc(k)}</span><b>${n}</b></div>`).join("")}
+    ${live.some(r=>r.st==="Planned"&&!(r.rec&&r.rec.dish))?`<div style="margin-top:12px"><button class="btn small" type="button" data-act="auto-dish">Choose dishes for me</button> <span class="sub">No repeats within a week where the menu allows.</span></div>`:""}</div>
+  ${SLOTS.filter(sl=>rows.some(r=>r.slot===sl)).map(sl=>`<div class="sgroup" style="margin:14px 0 8px">${sl} · ${rows.filter(r=>r.slot===sl&&r.st!=="Skipped").length}</div><div class="people">${rows.filter(r=>r.slot===sl).sort((a,b)=>DIETS.indexOf(a.s.diet)-DIETS.indexOf(b.s.diet)||a.s.name.localeCompare(b.s.name)).map(delRow).join("")}</div>`).join("")}`;
+}
+function delRow({s,slot,rec,st}){
+  const dish=(rec&&rec.dish)||"", list=dishesFor(s), recent=recentDishes(s.id,S.to,slot);
+  const btn=(v,l,p)=>`<button class="btn small ${p?"primary":""}" type="button" data-act="del-set" data-id="${esc(s.id)}" data-slot="${slot}" data-v="${v}">${l}</button>`;
+  const o=[["","Choose dish"],...[...new Set([...(dish?[dish]:[]),...list])].map(n=>[n,n+(recent.includes(n)?" (had this week)":"")])];
+  return `<div class="person" data-row="${esc(s.id)}-${slot}"><div class="pn">${esc(s.name)} ${dietChip(s.diet)}</div><span class="chip ${st==="Delivered"?"ok":st==="Packed"?"acc":st==="Skipped"?"bad":""}">${st}</span>
+    <div class="pm"><span>${esc(s.plan_name||s.kind)}</span><span>${mealsLeft(s)} of ${s.meals} meals left</span>${multi()?`<span>${esc(outletName(s.outlet_id))}</span>`:""}</div>
+    ${s.address||s.note?`<div class="pm">${s.address?`<span>${esc(s.address)}</span>`:""}${s.note?`<span class="chip warn" style="white-space:normal;text-transform:none;letter-spacing:0;line-height:1.3">${esc(s.note)}</span>`:""}</div>`:""}
+    <div class="pm">${st==="Planned"?`<select class="search" data-act="dish" data-id="${esc(s.id)}" data-slot="${slot}" aria-label="Dish for ${esc(s.name)}">${opts(o,dish)}</select>`:dish?`<b style="color:var(--fg)">${esc(dish)}</b>`:""}</div>
+    <div class="pm">${st==="Planned"?btn("Packed","Mark packed",1)+btn("Skipped","Skip today"):st==="Packed"?btn("Delivered","Mark delivered",1)+btn("Planned","Undo"):btn("Planned","Undo")}${s.phone?`<a class="btn small" href="tel:+91${esc(cleanPhone(s.phone))}" style="text-decoration:none;color:inherit">Call</a>`:""}</div></div>`;
+}
+async function setDelivery(id,slot,change){
+  const s=S.subs.find(x=>x.id===id); if(!s) return;
+  const old=delFor(id,S.to,slot), was=old&&old.status;
+  const row={subscriber_id:id,outlet_id:s.outlet_id,ddate:S.to,slot,dish:old?old.dish:"",status:old?old.status:"Planned",...change};
+  if(change.status==="Packed" && !row.dish){ toast("Choose the dish first."); return; }
+  try{ await run(sb.from("sub_deliveries").upsert({...row,updated_at:new Date().toISOString(),by_name:S.profile.name},{onConflict:"subscriber_id,ddate,slot"}), change.status&&change.status!=="Planned"?`${s.name}: ${change.status}`:""); }
+  catch(e){ scheduleReload(10); return; }
+  S.dels=S.dels.filter(x=>x!==old).concat(row);
+  if(row.status==="Delivered" && was!=="Delivered") S.usage[id]=(S.usage[id]||0)+1;
+  if(row.status!=="Delivered" && was==="Delivered") S.usage[id]=Math.max(0,(S.usage[id]||0)-1);
+  renderView();
+}
+async function autoDishes(){
+  const todo=dueRows(S.to).filter(r=>r.st==="Planned"&&!(r.rec&&r.rec.dish)), tally={}, out=[];
+  dueRows(S.to).forEach(r=>{ if(r.rec&&r.rec.dish) tally[r.rec.dish]=(tally[r.rec.dish]||0)+1; });
+  todo.forEach(({s,slot})=>{
+    const all=dishesFor(s); if(!all.length) return;
+    const recent=recentDishes(s.id,S.to,slot).concat(out.filter(x=>x.subscriber_id===s.id).map(x=>x.dish));
+    let pick=all.filter(n=>!recent.includes(n));
+    if(!pick.length){ const c=n=>recent.filter(x=>x===n).length, m=Math.min(...all.map(c)); pick=all.filter(n=>c(n)===m); }
+    pick.sort((a,b)=>(tally[b]||0)-(tally[a]||0)); const dish=pick[0]; tally[dish]=(tally[dish]||0)+1;
+    out.push({subscriber_id:s.id,outlet_id:s.outlet_id,ddate:S.to,slot,dish,status:"Planned",by_name:S.profile.name});
+  });
+  if(!out.length) return toast("No matching dishes in the recipe cards.");
+  try{ await run(sb.from("sub_deliveries").upsert(out,{onConflict:"subscriber_id,ddate,slot"}),"Dishes chosen"); }catch(e){}
+  await loadLive(); renderView();
+}
+function subPeople(){
+  const rank={Active:0,Paused:1,Ended:2}, list=[...S.subs].sort((a,b)=>rank[a.status]-rank[b.status]||a.name.localeCompare(b.name));
+  return list.length?`<div class="people">${list.map(s=>{const l=mealsLeft(s);return `<div class="person"><div class="pn">${esc(s.name)} ${dietChip(s.diet)}</div><button class="btn small" type="button" data-act="edit-sub" data-id="${esc(s.id)}">Edit</button>
+    <div class="pm"><span class="chip ${s.status==="Active"?"ok":s.status==="Paused"?"warn":""}">${esc(s.status)}</span><span>${esc(s.plan_name||s.kind)} · ${esc(s.slot)}</span><span class="chip ${l<=2?"warn":""}">${l} of ${s.meals} left</span>${S.isAdmin?`<span class="chip ${s.paid?"ok":"bad"}">${s.paid?"Paid":"Payment due"} ${rupees(s.price)}</span>`:""}${multi()?`<span>${esc(outletName(s.outlet_id))}</span>`:""}</div>
+    <div class="pm"><span>${esc(s.phone)}</span><span>From ${esc(fmtDate(s.start_date))}</span></div></div>`;}).join("")}</div>`:`<div class="panel empty">No subscribers yet. Add your first one with “+ Add subscriber”.</div>`;
+}
+function subPlans(){
+  return `<div class="tablewrap"><table class="t"><thead><tr><th>Plan</th><th class="num">Meals</th><th class="num">Price</th><th></th></tr></thead><tbody>${S.plans.map(p=>`<tr><td>${esc(p.name)} ${dietChip(p.diet)}${p.active?"":` <span class="chip">Off</span>`}</td><td class="num">${p.meals}</td><td class="num">${rupees(p.price)}</td><td><button class="btn small" type="button" data-act="edit-plan" data-id="${esc(p.id)}">Edit</button></td></tr>`).join("")}</tbody></table></div><p class="sub">A new price applies to new subscribers only.</p>`;
+}
+function subDialog(s){
+  const isNew=!s; s=s||{kind:"Meal",diet:"VEG",slot:"Lunch",meals:26,price:0,paid:false,start_date:S.to,status:"Active",outlet_id:S.outlet!=="all"?S.outlet:S.profile.outlet_id||""};
+  const plans=S.plans.filter(p=>p.active);
+  openDialog(`<h3>${isNew?"Add subscriber":"Edit subscriber"}</h3>
+   ${S.isAdmin?outletField(s.outlet_id):""}
+   <div class="row2"><label class="field"><span>Name</span><input name="name" value="${esc(s.name||"")}" required></label>
+   <label class="field"><span>Phone</span><input name="phone" type="tel" inputmode="numeric" value="${esc(s.phone||"")}" required></label></div>
+   <label class="field"><span>Delivery address</span><input name="address" value="${esc(s.address||"")}"></label>
+   <label class="field"><span>Plan</span><select name="plan" id="planSel" required>${opts([...(isNew?[["","Choose plan"]]:[["keep",s.plan_name||"Current plan"]]),...plans.map(p=>[p.id,`${p.name} · ${p.meals} meals · ${rupees(p.price)}`])],isNew?"":"keep")}</select></label>
+   <div class="row3"><label class="field"><span>Slot</span><select name="slot">${opts(["Lunch","Dinner","Lunch + Dinner"],s.slot)}</select></label>
+   <label class="field"><span>Meals in plan</span><input name="meals" type="number" inputmode="numeric" min="1" value="${esc(s.meals)}" required></label>
+   <label class="field"><span>Price (₹)</span><input name="price" type="number" inputmode="numeric" min="0" value="${esc(+s.price)}"></label></div>
+   <div class="row3"><label class="field"><span>Starts</span><input name="start_date" type="date" value="${esc(s.start_date)}" required></label>
+   <label class="field"><span>Status</span><select name="status">${opts(["Active","Paused","Ended"],s.status)}</select></label>
+   <label class="field"><span>Payment</span><select name="paid">${opts([["0","Due"],["1","Paid"]],s.paid?"1":"0")}</select></label></div>
+   <label class="field"><span>Note for kitchen (optional)</span><input name="note" value="${esc(s.note||"")}" placeholder="No onion, allergy, gate code…"></label>
+   ${actions(isNew||!S.isAdmin,isNew?"Add subscriber":"Save")}`,
+  async (fd,sub)=>{
+    const del=armDelete(sub); if(typeof del==="string") return del;
+    if(del===true){ await run(sb.from("subscribers").delete().eq("id",s.id),"Subscriber deleted"); scheduleReload(10); return; }
+    const outlet=S.isAdmin?fd.get("outlet_id"):S.profile.outlet_id; if(!outlet) return "Choose the outlet.";
+    const phone=cleanPhone(fd.get("phone")); if(!fd.get("name").trim()) return "Enter the name."; if(phone.length!==10) return "Enter a 10-digit phone number.";
+    const p=S.plans.find(x=>x.id===fd.get("plan")); if(isNew && !p) return "Choose the plan.";
+    const row={outlet_id:outlet,name:fd.get("name").trim(),phone,address:fd.get("address").trim(),plan_name:p?p.name:s.plan_name,kind:p?p.kind:s.kind,diet:p?p.diet:s.diet,slot:fd.get("slot"),meals:+fd.get("meals")||1,price:+fd.get("price")||0,paid:fd.get("paid")==="1",start_date:fd.get("start_date"),status:fd.get("status"),note:fd.get("note").trim()};
+    if(row.diet!=="VEG" && vegOnly(outlet)) return "This is a veg-only kitchen. Choose a veg plan or another outlet.";
+    if(isNew) await run(sb.from("subscribers").insert(row),"Subscriber added"); else await run(sb.from("subscribers").update(row).eq("id",s.id),"Saved");
+    scheduleReload(10);
+  });
+  $("#planSel").onchange=e=>{ const p=S.plans.find(x=>x.id===e.target.value); if(p){ form.elements.meals.value=p.meals; form.elements.price.value=+p.price; } };
+}
+function planDialog(p){
+  const isNew=!p; p=p||{name:"",kind:"Meal",diet:"VEG",cycle:"Monthly",meals:26,price:0,active:true,sort:S.plans.length+1};
+  openDialog(`<h3>${isNew?"Add plan":"Edit plan"}</h3><label class="field"><span>Plan name</span><input name="name" value="${esc(p.name)}" required></label>
+   <div class="row3"><label class="field"><span>Food</span><select name="kind">${opts(KINDS,p.kind)}</select></label><label class="field"><span>Type</span><select name="diet">${opts(DIETS,p.diet)}</select></label><label class="field"><span>Cycle</span><select name="cycle">${opts(["Weekly","Monthly"],p.cycle)}</select></label></div>
+   <div class="row3"><label class="field"><span>Meals</span><input name="meals" type="number" min="1" value="${esc(p.meals)}" required></label><label class="field"><span>Price (₹)</span><input name="price" type="number" min="0" value="${esc(+p.price)}" required></label><label class="field"><span>Selling</span><select name="active">${opts([["1","On"],["0","Off"]],p.active?"1":"0")}</select></label></div>
+   ${actions(true,isNew?"Add plan":"Save")}`,
+  async fd=>{ const name=fd.get("name").trim(); if(!name) return "Enter the plan name.";
+    const row={name,kind:fd.get("kind"),diet:fd.get("diet"),cycle:fd.get("cycle"),meals:+fd.get("meals")||1,price:+fd.get("price")||0,active:fd.get("active")==="1",sort:p.sort};
+    if(isNew) await run(sb.from("plans").insert({id:"p-"+Date.now().toString(36),...row}),"Plan added"); else await run(sb.from("plans").update(row).eq("id",p.id),"Plan saved");
+    await loadStatic(); renderView(); });
+}
+
+/* ================= wastage + temperature ================= */
+function checkSeg(){ return `<div class="seg" role="group" aria-label="Show" style="margin-bottom:16px">${[["lists","Checklists"],["temp","Temperature"],["waste","Wastage"]].map(([v,l])=>`<button type="button" data-act="check-view" data-v="${v}" aria-pressed="${S.checkView===v}" style="padding:9px 12px">${l}</button>`).join("")}</div>`; }
+const logMeta = (r,d) => `${esc(r.by_name||"")} · ${esc(fmtDate(d))} ${fmtTime(Date.parse(r.created_at))}${multi()?" · "+esc(outletName(r.outlet_id)):""}`;
+const delLog = (t,r) => S.isAdmin?`<button class="btn small" type="button" data-act="del-log" data-t="${t}" data-id="${esc(r.id)}">Delete</button>`:"";
+function viewTemps(){
+  return `<div class="sechead"><div><h2 class="sec">Temperature log</h2><div class="sub">Fridge and freezer: write it 2 times a day.</div></div><button class="btn primary" type="button" data-act="new-temp">+ Add reading</button></div>
+  ${S.temps.length?`<div class="people">${S.temps.map(r=>`<div class="person"><div class="pn">${esc(r.place)} · ${esc(+r.temp)} °C</div><span class="chip ${r.in_range?"ok":"bad"}">${r.in_range?"OK":"Out of range"}</span><div class="pm"><span>${logMeta(r,r.tdate)}</span>${delLog("temp_logs",r)}</div>${r.action?`<div class="pm">Action: ${esc(r.action)}</div>`:""}</div>`).join("")}</div>`:`<div class="panel empty">No readings for ${esc(rangeLabel())}.</div>`}`;
+}
+function tempDialog(){
+  openDialog(`<h3>Add temperature</h3>${S.outlet==="all"?outletField(""):""}
+   <label class="field"><span>Where</span><select name="place">${opts(Object.entries(TEMP_PLACES).map(([k,v])=>[k,`${k} (${v.t})`]),"Fridge")}</select></label>
+   <label class="field"><span>Temperature °C</span><input name="temp" type="text" inputmode="text" placeholder="3 or -18" required></label>
+   <label class="field"><span>What did you do? (needed if out of range)</span><input name="action" placeholder="Moved food, called kitchen lead"></label>${actions(true,"Save reading")}`,
+  async fd=>{ const outlet=S.outlet==="all"?fd.get("outlet_id"):S.outlet; if(!outlet) return "Choose the outlet.";
+    const raw=fd.get("temp").trim().replace("−","-"), temp=Number(raw); if(!raw||!Number.isFinite(temp)) return "Enter a number, like 3 or -18.";
+    const place=fd.get("place"), ok=tempOk(place,temp), action=fd.get("action").trim(); if(!ok && !action) return `Out of range. It should be ${TEMP_PLACES[place].t}. Write what you did.`;
+    await run(sb.from("temp_logs").insert({outlet_id:outlet,tdate:S.to,place,temp,in_range:ok,action}),"Reading saved"); scheduleReload(10); });
+}
+const inGrams = r => r.unit==="kg"||r.unit==="L"?r.qty*1000:r.unit==="g"||r.unit==="ml"?+r.qty:null;
+function viewWaste(){
+  const by={}; S.waste.forEach(r=>{const g=inGrams(r); if(g!==null) by[r.item]=(by[r.item]||0)+g;});
+  return `<div class="sechead"><div><h2 class="sec">Wastage log</h2><div class="sub">Write everything thrown away. Only the admin can delete an entry.</div></div><button class="btn primary" type="button" data-act="new-waste">+ Add wastage</button></div>
+  ${Object.keys(by).length?`<div class="panel" style="margin-bottom:12px"><h3>Most wasted · ${esc(rangeLabel())}</h3>${bars(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,g])=>[k,g,(g/1000).toFixed(2)+" kg/L","var(--bad)"]))}</div>`:""}
+  ${S.waste.length?`<div class="people">${S.waste.map(r=>`<div class="person"><div class="pn">${esc(r.item)} · ${esc(+r.qty)} ${esc(r.unit)}</div><span class="chip warn">${esc(r.reason)}</span><div class="pm"><span>${logMeta(r,r.wdate)}</span>${r.note?`<span>${esc(r.note)}</span>`:""}${delLog("wastage",r)}</div></div>`).join("")}</div>`:`<div class="panel empty">No wastage for ${esc(rangeLabel())}.</div>`}`;
+}
+function wasteDialog(){
+  const names=[...new Set([...S.inventory.map(i=>i.name),...S.recipes.map(r=>r.name)])].sort();
+  openDialog(`<h3>Add wastage</h3>${S.outlet==="all"?outletField(""):""}
+   <label class="field"><span>Item</span><input name="item" list="wItems" required placeholder="Brown rice"><datalist id="wItems">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+   <div class="row2"><label class="field"><span>Quantity</span><input name="qty" type="number" inputmode="decimal" step="any" min="0" required></label><label class="field"><span>Unit</span><select name="unit">${opts(["g","kg","ml","L","pcs"],"g")}</select></label></div>
+   <label class="field"><span>Reason</span><select name="reason">${opts(WASTE_REASONS,WASTE_REASONS[0])}</select></label><label class="field"><span>Note (optional)</span><input name="note"></label>${actions(true,"Save")}`,
+  async fd=>{ const outlet=S.outlet==="all"?fd.get("outlet_id"):S.outlet; if(!outlet) return "Choose the outlet.";
+    const item=fd.get("item").trim(), qty=+fd.get("qty"); if(!item) return "Enter the item."; if(!(qty>0)) return "Enter the quantity.";
+    await run(sb.from("wastage").insert({outlet_id:outlet,wdate:S.to,item,qty,unit:fd.get("unit"),reason:fd.get("reason"),note:fd.get("note").trim()}),"Wastage saved"); scheduleReload(10); });
+}
+async function deleteLog(b){
+  if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Tap again"; return; }
+  try{ await run(sb.from(b.dataset.t).delete().eq("id",b.dataset.id),"Entry deleted"); }catch(e){} scheduleReload(10);
+}
+
+/* ================= plan panels on the dashboard, more, export ================= */
+function planKpis(){
+  const act=S.subs.filter(s=>s.status==="Active"&&mealsLeft(s)>0), rows=dueRows(S.to), live=rows.filter(r=>r.st!=="Skipped"), done=live.filter(r=>r.st==="Delivered").length;
+  const sold=S.subs.filter(s=>s.start_date>=S.from&&s.start_date<=S.to), due=S.subs.filter(s=>!s.paid&&s.status!=="Ended");
+  return `<div class="kpis" style="margin-top:12px"><div class="kpi"><div class="lab">Active plans</div><div class="val">${act.length}</div><div class="note">${S.subs.filter(s=>s.status==="Paused").length} paused</div></div>
+   <div class="kpi"><div class="lab">Plan meals</div><div class="val">${done}<small>/${live.length}</small></div><div class="note">delivered ${esc(fmtDate(S.to))}</div></div>
+   ${S.isAdmin?`<div class="kpi"><div class="lab">Plans started</div><div class="val" style="font-size:28px">${rupees(sold.reduce((a,s)=>a+ +s.price,0))}</div><div class="note">${sold.length} in this period</div></div><div class="kpi"><div class="lab">Payment due</div><div class="val" style="font-size:28px">${rupees(due.reduce((a,s)=>a+ +s.price,0))}</div><div class="note">${due.length} subscribers</div></div>`:""}</div>`;
+}
+function planPanels(){
+  const end=S.subs.filter(s=>s.status==="Active"&&mealsLeft(s)<=2*slotsOf(s).length).sort((a,b)=>mealsLeft(a)-mealsLeft(b)), bad=S.temps.filter(t=>!t.in_range);
+  const text=s=>`Hi ${s.name}, your HealthOrigin ${s.plan_name} has ${mealsLeft(s)} meal${mealsLeft(s)===1?"":"s"} left. Would you like to renew it?`;
+  return `<div class="panel"><h3>Plans ending soon</h3>${end.map(s=>`<div class="li"><span>${esc(s.name)} <span class="sub">· ${mealsLeft(s)} left${multi()?" · "+esc(outletName(s.outlet_id)):""}</span></span>${S.isAdmin?`<a class="btn small" target="_blank" rel="noopener" href="${esc(waLink(s,text(s)))}" style="text-decoration:none;color:inherit">WhatsApp</a>`:""}</div>`).join("")||`<div class="empty">No plan is about to end.</div>`}</div>
+  <div class="panel"><h3>Food safety</h3><div class="li"><span>Temperature readings</span><span class="chip ${S.temps.length?"ok":"warn"}">${S.temps.length}</span></div>${bad.map(t=>`<div class="li"><span>${esc(t.place)} ${esc(+t.temp)} °C <span class="sub">· ${esc(t.action)}${multi()?" · "+esc(outletName(t.outlet_id)):""}</span></span><span class="chip bad">Out</span></div>`).join("")}<div class="li"><span>Wastage entries</span><span class="chip">${S.waste.length}</span></div></div>`;
+}
+function viewMore(){
+  const row=(attrs,t,d)=>`<div class="person"><div><div class="pn">${t}</div><div class="sub">${d}</div></div><button class="btn small" type="button" ${attrs}>Open</button></div>`;
+  const ex=(v,t)=>`<div class="person"><div class="pn">${t}</div><button class="btn small" type="button" data-act="export" data-v="${v}">Download</button></div>`;
+  return `<h2 class="sec" style="margin-bottom:12px">More</h2><div class="people">${row('data-act="go" data-v="team"',"Team and outlets",`${S.people.filter(p=>p.status==="pending").length} waiting for approval`)}${row('data-act="go" data-v="guide"',"SOP and recipes","Read or edit")}</div>
+  <div class="sechead"><div><h2 class="sec">Excel reports</h2><div class="sub">${esc(rangeLabel())} · ${esc(S.outlet==="all"?"All outlets":outletName(S.outlet))}. Opens in Excel or Google Sheets.</div></div></div>
+  <div class="people">${ex("orders","Orders")}${ex("subs","Subscribers")}${ex("dels","Plan deliveries")}${ex("waste","Wastage")}${ex("temps","Temperature")}${ex("stock","Stock now")}</div>`;
+}
+async function exportCsv(k){
+  const on=outletName, sn=id=>(S.subs.find(s=>s.id===id)||{}).name||"";
+  const t={orders:[["Date","Outlet","Order no","Channel","Items","Amount","Status","Note","Reject reason"],S.orders.map(o=>[o.order_date,on(o.outlet_id),o.code,o.channel,o.items,+o.amount,o.status,o.note,(o.times||{}).Reason||""])],
+   subs:[["Outlet","Name","Phone","Address","Plan","Type","Slot","Meals","Left","Price","Paid","Start","Status","Note"],S.subs.map(s=>[on(s.outlet_id),s.name,s.phone,s.address,s.plan_name,s.diet,s.slot,s.meals,mealsLeft(s),+s.price,s.paid?"Yes":"No",s.start_date,s.status,s.note])],
+   dels:[["Date","Outlet","Name","Slot","Dish","Status","By"],S.dels.filter(d=>d.ddate>=S.from&&d.ddate<=S.to).map(d=>[d.ddate,on(d.outlet_id),sn(d.subscriber_id),d.slot,d.dish,d.status,d.by_name])],
+   waste:[["Date","Outlet","Item","Quantity","Unit","Reason","Note","By"],S.waste.map(w=>[w.wdate,on(w.outlet_id),w.item,+w.qty,w.unit,w.reason,w.note,w.by_name])],
+   temps:[["Date","Outlet","Place","Temp C","In range","Action","By"],S.temps.map(x=>[x.tdate,on(x.outlet_id),x.place,+x.temp,x.in_range?"Yes":"No",x.action,x.by_name])],
+   stock:[["Outlet","Item","Category","Kept in","Quantity","Unit","Minimum","Use by"],S.inventory.map(i=>[on(i.outlet_id),i.name,i.category,i.location,invQty(i),i.unit,+i.min_qty,i.expiry||""])]}[k];
+  if(!t[1].length) return toast("Nothing to download for these dates.");
+  const cell=v=>{ let x=String(v??""); if(typeof v!=="number" && /^[=+\-@\t\r]/.test(x)) x="'"+x; return '"'+x.replace(/"/g,'""')+'"'; };
+  const file=new File(["\ufeff"+[t[0],...t[1]].map(r=>r.map(cell).join(",")).join("\r\n")],`healthorigin-${k}-${S.from}-to-${S.to}.csv`,{type:"text/csv"});
+  const phone=/iphone|ipad|ipod|android/i.test(navigator.userAgent);
+  if(phone && navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ================= new-order alert =================
+   Kitchen login: full-screen popup and ringing until every new order is accepted or rejected.
+   Admin login: a quiet bar that names the outlet, with a button to open the same popup. */
+const REJECT_REASONS=["Item out of stock","Kitchen is too busy","Kitchen is closed"], PREP_DEFAULT=20, PREP_MIN=5, PREP_MAX=60;
+const alertDlg=$("#alertDlg"); let alertId=null, alertPrep=PREP_DEFAULT, alertReject=false, alertBusy=false, actx=null, soundOn=false, wake=null;
+const receivedAt = o => +(o.times||{}).Received || Date.parse(o.created_at) || Date.now();
+const mmss = ms => { const s=Math.max(0,Math.floor(Math.abs(ms)/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const waitText = o => { const m=Math.floor((Date.now()-receivedAt(o))/60000); return m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h "+(m%60)+" min ago"; };
+function dueText(o){ const d=+(o.times||{}).Due; if(!d) return null; const left=d-Date.now(); return left>=0?{t:mmss(left)+" left",late:false}:{t:Math.max(1,Math.floor(-left/60000))+" min late",late:true}; }
+
+function unlockSound(){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume().then(()=>{ const was=soundOn; soundOn=actx.state==="running"; if(soundOn!==was) setTimeout(paintAlerts,400); }).catch(()=>{}); }catch(e){}
+  if(!S.isAdmin && S.profile && !wake && navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ wake=w; w.addEventListener("release",()=>wake=null); }).catch(()=>{});
+}
+document.addEventListener("pointerdown", unlockSound, true);
+document.addEventListener("keydown", unlockSound, true);
+function ring(){
+  if(navigator.vibrate) try{ navigator.vibrate([300,120,300]); }catch(e){}
+  if(!actx || actx.state!=="running") return;
+  [[0,880],[.18,1175],[.36,880],[.54,1175]].forEach(([at,f])=>{ const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at; o.type="square"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.16); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+.17); });
+}
+const ringing = () => !!S.profile && !S.isAdmin && S.loaded && S.incoming.length>0;
+setInterval(()=>{ if(ringing()) ring(); }, 1800);
+const baseTitle=document.title;
+setInterval(()=>{
+  document.title = ringing() && Math.floor(Date.now()/1000)%2 ? "New order! "+APP_NAME : baseTitle;
+  document.querySelectorAll("[data-wait]").forEach(el=>{ const o=S.incoming.concat(S.orders).find(x=>x.id===el.dataset.wait); if(o) el.textContent=waitText(o); });
+  document.querySelectorAll("[data-due]").forEach(el=>{ const o=S.orders.find(x=>x.id===el.dataset.due), d=o&&dueText(o); if(d){ el.textContent=d.t; el.classList.toggle("late",d.late); const c=el.closest(".ticket"); if(c) c.classList.toggle("is-late",d.late); } });
+}, 1000);
+/* Safety net in case the live connection drops: look for new orders every 15 seconds. */
+async function loadIncoming(){
+  const rows=await fetchAll(()=>{ let q=sb.from("orders").select("*").eq("status","Received").gte("order_date",addDays(todayStr(),-1)); if(!S.isAdmin) q=q.eq("outlet_id",S.profile.outlet_id); return q.order("created_at"); });
+  const fresh=rows.filter(o=>!S.incoming.some(x=>x.id===o.id)); S.incoming=rows; return fresh;
+}
+setInterval(async()=>{ if(!S.loaded || !S.profile) return; try{ const f=await loadIncoming(); if(f.length) scheduleReload(10); else paintAlerts(); }catch(e){} }, 15000);
+function notifyHidden(o){ if(document.visibilityState==="visible" || !("Notification" in window) || Notification.permission!=="granted") return;
+  const n=["New order #"+o.code,{body:o.items,tag:"order-"+o.id,requireInteraction:true,icon:"icon-192.png"}];
+  try{ if(navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(...n)); else new Notification(...n); }catch(e){} }
+
+function paintAlerts(){
+  const bar=$("#alertBar"); if(!S.profile || !S.loaded){ if(bar) bar.innerHTML=""; closeAlert(); return; }
+  const n=S.incoming.length;
+  if(bar){ let h="";
+    if(S.isAdmin && n){ const by={}; S.incoming.forEach(o=>(by[o.outlet_id]=by[o.outlet_id]||[]).push(o));
+      h=Object.entries(by).map(([id,os])=>`<div class="abar"><span><b>${os.length} new order${os.length>1?"s":""} waiting at ${esc(outletName(id))}</b><br><span class="sub" data-wait="${esc(os[0].id)}">${waitText(os[0])}</span></span><button class="btn small" type="button" data-act="open-alert" data-id="${esc(os[0].id)}">See order</button></div>`).join(""); }
+    else if(!S.isAdmin && !soundOn) h=`<div class="abar warn"><span><b>Order sound is off</b><br><span class="sub">Tap once so this phone can ring for new orders.</span></span><button class="btn small" type="button" data-act="sound">Turn on sound</button></div>`;
+    /* Rewrite only on a real change, so a tap that is under way is not lost. */
+    const key=h.replace(/data-wait="[^"]*">[^<]*/g,""); if(bar.dataset.key!==key){ bar.innerHTML=h; bar.dataset.key=key; }
+  }
+  const badge=document.querySelector('nav.bottom [data-tab="orders"]'); if(badge){ let b=badge.querySelector(".nb"); if(n&&!b){ b=document.createElement("i"); b.className="nb"; badge.appendChild(b); } if(b){ if(n) b.textContent=n; else b.remove(); } }
+  if(!S.isAdmin){ if(n) showAlert(S.incoming.some(o=>o.id===alertId)?alertId:S.incoming[0].id); else closeAlert(); }
+  else if(alertId && !S.incoming.some(o=>o.id===alertId)) closeAlert();
+}
+function closeAlert(){ alertId=null; alertReject=false; if(alertDlg.open) try{ alertDlg.close(); }catch(e){ alertDlg.removeAttribute("open"); } }
+function showAlert(id, force){
+  const o=S.incoming.find(x=>x.id===id); if(!o){ closeAlert(); return; }
+  const sig=id+"|"+S.incoming.length+"|"+alertReject;
+  if(id!==alertId){ alertPrep=PREP_DEFAULT; alertReject=false; }
+  if(!force && alertDlg.open && id===alertId && showAlert.sig===sig) return;
+  alertId=id; showAlert.sig=id+"|"+S.incoming.length+"|"+alertReject;
+  const pos=S.incoming.findIndex(x=>x.id===id);
+  alertDlg.innerHTML=`<div class="ahead"><div><b>New order</b><span>${S.incoming.length>1?`${pos+1} of ${S.incoming.length} waiting`:esc(outletName(o.outlet_id))}</span></div><span class="await" data-wait="${esc(o.id)}">${waitText(o)}</span></div>
+  <div class="abody">
+    <div class="arow"><span class="code">#${esc(o.code||"")}</span><span class="chip">${esc(o.channel||"")}</span><span class="amt">${+o.amount?rupees(o.amount):""}</span></div>
+    <div class="aitems">${String(o.items||"").split("\n").filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join("")}</div>
+    ${o.note?`<div class="anote">Note: ${esc(o.note)}</div>`:""}
+    ${alertReject?`<p class="q">Why can't you take this order?</p><div class="areasons">${REJECT_REASONS.map(r=>`<button class="btn" type="button" data-al="reason" data-v="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      <button class="link" type="button" data-al="back">Go back</button>`
+    :`<div class="aprep"><span>Food will be ready in</span><div><button class="icon" type="button" data-al="less" aria-label="5 minutes less"${alertPrep<=PREP_MIN?" disabled":""}>−</button><b>${alertPrep} min</b><button class="icon" type="button" data-al="more" aria-label="5 minutes more"${alertPrep>=PREP_MAX?" disabled":""}>+</button></div></div>
+      <button class="btn primary block" type="button" data-al="accept">Accept order</button>
+      <button class="btn block reject" type="button" data-al="reject">Reject</button>`}
+    <div class="err" role="alert"></div>
+    ${S.isAdmin?`<button class="link" type="button" data-al="close">Close, the kitchen will answer</button>`:""}
+  </div>`;
+  if(!alertDlg.open) try{ alertDlg.showModal(); }catch(e){ alertDlg.setAttribute("open",""); }
+}
+alertDlg.addEventListener("keydown", e=>{ if(e.key==="Escape" && !S.isAdmin) e.preventDefault(); });
+alertDlg.addEventListener("cancel", e=>{ if(!S.isAdmin) e.preventDefault(); });
+/* Kitchen phones cannot close the popup without an answer, not even with the back button. */
+alertDlg.addEventListener("close", ()=>{ if(!alertId) return; const id=alertId; alertId=null; alertReject=false; if(!S.isAdmin && S.incoming.some(o=>o.id===id)) showAlert(id); });
+async function answerAlert(patch, msg){
+  if(alertBusy) return; const o=S.incoming.find(x=>x.id===alertId); if(!o) return;
+  alertBusy=true; alertDlg.querySelectorAll("button").forEach(b=>b.disabled=true);
+  /* Only an order that is still new can be answered, so two phones cannot answer it differently. */
+  const {error}=await sb.from("orders").update({status:patch.status,times:{...(o.times||{}),Received:receivedAt(o),...patch.times}}).eq("id",o.id).eq("status","Received");
+  alertBusy=false;
+  if(error){ showAlert(o.id,true); const el=alertDlg.querySelector(".err"); if(el) el.textContent=friendly(error); return; }
+  S.incoming=S.incoming.filter(x=>x.id!==o.id); toast(msg(o)); if(S.isAdmin) closeAlert();
+  paintAlerts(); scheduleReload(10);
+}
+alertDlg.addEventListener("click", e=>{
+  const b=e.target.closest("[data-al]"); if(!b) return; const now=Date.now();
+  switch(b.dataset.al){
+    case "less": alertPrep=Math.max(PREP_MIN,alertPrep-5); return showAlert(alertId,true);
+    case "more": alertPrep=Math.min(PREP_MAX,alertPrep+5); return showAlert(alertId,true);
+    case "reject": alertReject=true; return showAlert(alertId,true);
+    case "back": alertReject=false; return showAlert(alertId,true);
+    case "close": return closeAlert();
+    case "accept": return answerAlert({status:"Preparing",times:{Preparing:now,Due:now+alertPrep*60000}},o=>`#${o.code} accepted`);
+    case "reason": return answerAlert({status:"Cancelled",times:{Cancelled:now,Reason:b.dataset.v}},o=>`#${o.code} rejected`);
+  }
+});
+function printTicket(o){
+  const k=$("#kot"); k.innerHTML=`<h2>${esc(outletName(o.outlet_id))}</h2><p>Order #${esc(o.code)} · ${esc(o.channel||"")}<br>${esc(fmtDate(o.order_date))}, ${fmtTime(receivedAt(o))}</p><pre>${esc(o.items||"")}</pre>${o.note?`<p>Note: ${esc(o.note)}</p>`:""}`;
+  window.print();
+}
+
+/* ================= events ================= */
+document.addEventListener("click", e => {
+  const b=e.target.closest("[data-act]"); if(!b || b.closest("dialog") || !S.profile) return;
+  const a=b.dataset.act, id=b.dataset.id;
+  const find=(arr)=>arr.find(x=>x.id===id);
+  switch(a){
+    case "sub-view": S.subView=b.dataset.v; return renderView();
+    case "check-view": S.checkView=b.dataset.v; return renderView();
+    case "new-sub": return subDialog();
+    case "edit-sub": return subDialog(find(S.subs));
+    case "new-plan": return planDialog();
+    case "edit-plan": return planDialog(find(S.plans));
+    case "del-set": return setDelivery(id,b.dataset.slot,{status:b.dataset.v});
+    case "auto-dish": return autoDishes();
+    case "new-waste": return wasteDialog();
+    case "new-temp": return tempDialog();
+    case "del-log": return deleteLog(b);
+    case "go": S.tab=b.dataset.v; markTab(); renderView(); window.scrollTo(0,0); return;
+    case "export": return exportCsv(b.dataset.v);
+    case "new-order": return orderDialog();
+    case "edit-order": return orderDialog(find(S.orders));
+    case "advance": return advance(id);
+    case "open-alert": return showAlert(id,true);
+    case "sound": unlockSound(); if("Notification" in window && Notification.permission==="default") Notification.requestPermission().catch(()=>{}); ring(); return;
+    case "print": return printTicket(find(S.orders));
+    case "ord-filter": S.ordStatus=b.dataset.v; return renderView();
+    case "new-item": return itemDialog();
+    case "edit-item": return itemDialog(find(S.inventory));
+    case "qty": return bumpQty(id,+b.dataset.d);
+    case "inv-filter": S.invCat=b.dataset.v; return renderView();
+    case "guide": S.guide=b.dataset.v; return renderView();
+    case "rec-group": S.recGroup=b.dataset.v; return renderView();
+    case "rec-type": S.recType=b.dataset.v; return renderView();
+    case "new-sop": return sopDialog();
+    case "edit-sop": return sopDialog(find(S.sops));
+    case "new-recipe": return recipeDialog();
+    case "edit-recipe": return recipeDialog(find(S.recipes));
+    case "new-outlet": return outletDialog();
+    case "edit-outlet": return outletDialog(find(S.outlets));
+    case "approve": return personDialog(find(S.people), true);
+    case "edit-person": return personDialog(find(S.people), false);
+    case "reload-people": loadStatic().then(renderView); return;
+    case "pick-outlet": S.outlet=id; renderHeader(); loadLive().then(renderView); return;
+  }
+});
+document.addEventListener("change", e => { const t=e.target; if(t.dataset && t.dataset.act==="tick") tick(t.dataset.id,+t.dataset.i,t.checked); else if(t.dataset && t.dataset.act==="dish") setDelivery(t.dataset.id,t.dataset.slot,{dish:t.value}); });
+document.addEventListener("input", e => { if(e.target.id==="invSearch"){ S.invQ=e.target.value; renderView(); } else if(e.target.id==="recSearch"){ S.recQ=e.target.value; renderView(); } });
+document.addEventListener("toggle", e => { const d=e.target; if(d.matches && d.matches("details.guide")){ if(d.open) S.openGuides.add(d.dataset.gid); else S.openGuides.delete(d.dataset.gid); } }, true);
+
+if(sb){
+  sb.auth.onAuthStateChange((event, session) => {
+    if(event==="SIGNED_IN" && S.profile && session && session.user.id===S.profile.id) return;
+    if(event==="SIGNED_IN" || event==="SIGNED_OUT"){ if(event==="SIGNED_OUT"){ closeDialog(); S.profile=null; S.incoming=[]; closeAlert(); S.loaded=false; if(wake){ wake.release().catch(()=>{}); wake=null; } S.tab=null; S.outlet="all"; S.from=S.to=todayStr(); stopRealtime(); } setTimeout(boot,0); }
+  });
+}
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+boot();
+})();
+</script>
+</body>
+</html>
